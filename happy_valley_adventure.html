@@ -1,0 +1,2787 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <!-- iPhone Safari Viewport & Safe Area optimization -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ดินแดนผจญภัยสุขใจ">
+    <title>ดินแดนผจญภัยสุขใจ (Happy Valley Adventure)</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           1. RESET & IPHONE SAFARI LOCKDOWN
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --wood-dark: #432818;
+            --wood-mid: #6f4524;
+            --wood-light: #ddb892;
+            --cream: #fffdf7;
+            --text-dark: #2f1b0d;
+            --text-muted: #75553b;
+            --gold: #f59e0b;
+            --emerald: #10b981;
+            --sky: #38bdf8;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #140c07;
+            font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-dark);
+            touch-action: none;
+            overscroll-behavior: none;
+        }
+
+        /* ==========================================================================
+           2. GAME SHELL & TOP HUD
+           ========================================================================== */
+        #game-shell {
+            position: relative;
+            width: 100%;
+            max-width: 560px;
+            height: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            background: #233d25;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+            overflow: hidden;
+        }
+
+        #top-hud {
+            padding-top: max(8px, env(safe-area-inset-top));
+            padding-left: max(10px, env(safe-area-inset-left));
+            padding-right: max(10px, env(safe-area-inset-right));
+            padding-bottom: 8px;
+            background: linear-gradient(180deg, #5a361c 0%, #3f2411 100%);
+            border-bottom: 3px solid #261408;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 30;
+        }
+
+        .hud-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .map-pill {
+            background: #fef3c7;
+            color: #5c2d0c;
+            border: 2px solid #d97706;
+            border-radius: 14px;
+            padding: 4px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 0 #b45309;
+            cursor: pointer;
+            max-width: 54%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .map-pill:active { transform: translateY(1px); }
+
+        .hud-chip {
+            background: rgba(0, 0, 0, 0.36);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
+            padding: 4px 8px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .gold-txt { color: #fde047; font-weight: 700; }
+
+        .hud-icon-btn {
+            width: 31px;
+            height: 31px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            font-size: 0.92rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .hud-icon-btn:active { transform: scale(0.92); }
+
+        .badge-dot {
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ef4444;
+            display: none;
+        }
+
+        .stamina-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.36);
+            padding: 3px 9px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .stamina-track {
+            flex: 1;
+            height: 8px;
+            background: #211207;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .stamina-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #34d399, #10b981);
+            transition: width 0.2s ease, background 0.25s ease;
+        }
+
+        .stamina-fill.low {
+            background: linear-gradient(90deg, #f87171, #ef4444);
+        }
+
+        /* ==========================================================================
+           3. WORLD VIEWPORT & DIALOGUE BOX
+           ========================================================================== */
+        #world-viewport {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        #world-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+        }
+
+        #toast-banner {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-14px);
+            background: rgba(38, 20, 8, 0.95);
+            color: #fef3c7;
+            border: 1.5px solid #ddb892;
+            border-radius: 18px;
+            padding: 6px 15px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+            z-index: 18;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+        }
+
+        #toast-banner.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        #quick-floats {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            z-index: 16;
+        }
+
+        .float-btn {
+            background: rgba(255, 251, 235, 0.95);
+            color: var(--text-dark);
+            border: 2px solid #6f4524;
+            border-radius: 14px;
+            padding: 6px 10px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.74rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 3px 0 #462914;
+            cursor: pointer;
+        }
+
+        .float-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #462914;
+        }
+
+        /* กล่องโต้ตอบ / ปริศนา / ป้ายบอกทาง */
+        #dialogue-box {
+            position: absolute;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            background: rgba(255, 252, 243, 0.99);
+            border: 3px solid #6f4524;
+            border-radius: 20px;
+            padding: 12px 14px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+            z-index: 28;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            animation: popIn 0.18s ease;
+        }
+
+        #dialogue-box.hidden { display: none; }
+
+        @keyframes popIn {
+            from { transform: translateY(12px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .dlg-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #6f4524;
+        }
+
+        .dlg-text {
+            font-size: 0.84rem;
+            line-height: 1.5;
+            color: var(--text-dark);
+        }
+
+        .dlg-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .dlg-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 7px 13px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .dlg-btn.primary {
+            background: #10b981;
+            color: #fff;
+            box-shadow: 0 2px 0 #047857;
+        }
+
+        .dlg-btn.gold {
+            background: #f59e0b;
+            color: #fff;
+            box-shadow: 0 2px 0 #b45309;
+        }
+
+        .dlg-btn.secondary {
+            background: #e7d8c9;
+            color: var(--text-dark);
+            box-shadow: 0 2px 0 #a88d72;
+        }
+
+        /* ==========================================================================
+           4. BOTTOM CONTROLS: ANALOG JOYSTICK (LEFT) + ACTION PAD (RIGHT)
+           ========================================================================== */
+        #controls-dock {
+            background: linear-gradient(180deg, #58351b 0%, #38200e 100%);
+            border-top: 3px solid #241307;
+            padding: 8px 14px;
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 25;
+            touch-action: none;
+        }
+
+        /* แถบเลือกเครื่องมือทำฟาร์ม (แสดงเมื่ออยู่ในฟาร์มสุขใจ) */
+        #farm-tool-strip {
+            display: none;
+            gap: 5px;
+            justify-content: space-between;
+        }
+
+        #farm-tool-strip.visible { display: flex; }
+
+        .ftool-btn {
+            flex: 1;
+            background: #faedcd;
+            border: 2px solid #4a2e19;
+            border-radius: 11px;
+            padding: 4px 2px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            box-shadow: 0 2px 0 #2b180b;
+            cursor: pointer;
+        }
+
+        .ftool-btn.active {
+            background: #fde047;
+            border-color: #b45309;
+            transform: translateY(-2px);
+        }
+
+        .pad-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 132px;
+            gap: 10px;
+        }
+
+        /* Analog Virtual Joystick ซ้ายมือ */
+        #joystick-zone {
+            position: relative;
+            width: 136px;
+            height: 136px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+        }
+
+        #joystick-base {
+            position: relative;
+            width: 122px;
+            height: 122px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, rgba(255, 251, 235, 0.24), rgba(20, 11, 5, 0.62));
+            border: 2.5px solid rgba(255, 237, 194, 0.45);
+            box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.55), 0 4px 10px rgba(0, 0, 0, 0.35);
+            pointer-events: none;
+            transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        #joystick-base.active {
+            border-color: rgba(253, 224, 71, 0.88);
+            box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.65), 0 0 18px rgba(253, 224, 71, 0.28);
+        }
+
+        /* เส้นกากบาทนำทิศบนฐานจอยสติก */
+        #joystick-base::before,
+        #joystick-base::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 248, 220, 0.16);
+            border-radius: 99px;
+        }
+        #joystick-base::before {
+            width: 2px;
+            height: 76%;
+            left: 50%;
+            top: 12%;
+            transform: translateX(-50%);
+        }
+        #joystick-base::after {
+            height: 2px;
+            width: 76%;
+            top: 50%;
+            left: 12%;
+            transform: translateY(-50%);
+        }
+
+        #joystick-knob {
+            position: absolute;
+            width: 54px;
+            height: 54px;
+            left: 50%;
+            top: 50%;
+            margin-left: -27px;
+            margin-top: -27px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #fef08a 0%, #f59e0b 65%, #b45309 100%);
+            border: 2.5px solid #fffbeb;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.65);
+            pointer-events: none;
+            transform: translate3d(0px, 0px, 0);
+            will-change: transform;
+        }
+
+        #joystick-label {
+            position: absolute;
+            bottom: -2px;
+            font-size: 0.64rem;
+            font-weight: 700;
+            color: rgba(254, 243, 199, 0.82);
+            pointer-events: none;
+            letter-spacing: 0.2px;
+        }
+
+        /* ปุ่ม Action และกระเป๋า ขวามือ */
+        .action-cluster {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+            flex: 1;
+        }
+
+        #context-hint {
+            background: rgba(0, 0, 0, 0.4);
+            color: #fef3c7;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
+            padding: 4px 10px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            max-width: 210px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .action-buttons-pair {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #interact-btn {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            border: 3px solid #fef08a;
+            background: linear-gradient(145deg, #f59e0b 0%, #d97706 100%);
+            color: #fff;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            box-shadow: 0 5px 0 #78350f, 0 8px 16px rgba(0, 0, 0, 0.42);
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        #interact-btn:active, #interact-btn.pressed {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #78350f;
+            background: linear-gradient(145deg, #fbbf24 0%, #ea580c 100%);
+        }
+
+        #bag-quick-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            border: 2px solid #4a2e19;
+            background: #faedcd;
+            color: var(--text-dark);
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 0 #2b180b;
+            cursor: pointer;
+        }
+
+        #bag-quick-btn:active { transform: translateY(2px); }
+
+        /* ==========================================================================
+           5. MODALS
+           ========================================================================== */
+        .modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(18, 10, 5, 0.76);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 45;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 12px;
+            padding-bottom: max(14px, env(safe-area-inset-bottom));
+        }
+
+        .modal-backdrop.hidden { display: none; }
+
+        .modal-sheet {
+            width: 100%;
+            max-height: 82dvh;
+            background: var(--cream);
+            border: 3px solid #6f4524;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.55);
+            animation: sheetUp 0.22s ease;
+        }
+
+        @keyframes sheetUp {
+            from { transform: translateY(24px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-head {
+            background: #6f4524;
+            color: #fff;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 0.96rem;
+        }
+
+        .modal-close {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .modal-tabs {
+            display: flex;
+            gap: 6px;
+            padding: 6px;
+            background: #ede0d4;
+            border-bottom: 2px solid #ddb892;
+        }
+
+        .m-tab {
+            flex: 1;
+            padding: 6px;
+            border: none;
+            border-radius: 12px;
+            background: transparent;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .m-tab.active {
+            background: #fff;
+            color: var(--text-dark);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-content {
+            padding: 12px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .card-row {
+            background: #fff;
+            border: 2px solid #e6ccb2;
+            border-radius: 16px;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .card-ico {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: #fdf8ee;
+            border: 1px solid #e6ccb2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            flex-shrink: 0;
+        }
+
+        .card-title { font-size: 0.85rem; font-weight: 700; }
+        .card-sub { font-size: 0.71rem; color: var(--text-muted); line-height: 1.35; }
+
+        .mini-btn {
+            border: none;
+            border-radius: 11px;
+            padding: 7px 11px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #fff;
+            background: #10b981;
+            box-shadow: 0 2px 0 #047857;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .mini-btn.amber {
+            background: #f59e0b;
+            box-shadow: 0 2px 0 #b45309;
+        }
+
+        .mini-btn.blue {
+            background: #3b82f6;
+            box-shadow: 0 2px 0 #1d4ed8;
+        }
+
+        .mini-btn:disabled {
+            background: #cbd5e1;
+            color: #64748b;
+            box-shadow: none;
+        }
+
+        #portal-fade {
+            position: absolute;
+            inset: 0;
+            background: #080c14;
+            z-index: 50;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.24s ease;
+        }
+        #portal-fade.active { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<div id="game-shell">
+    <!-- ======================================================================
+         1. TOP HUD
+         ====================================================================== -->
+    <header id="top-hud">
+        <div class="hud-row">
+            <button id="map-switcher-btn" class="map-pill" title="ดูแผนที่ทั้ง 4 โซน">
+                <span id="hud-map-icon">🏡</span>
+                <span id="hud-map-name">ฟาร์มสุขใจ</span>
+                <span style="font-size:0.68rem;">▾</span>
+            </button>
+
+            <div class="hud-chip">
+                <span>📅</span>
+                <span id="hud-day">วันที่ 1</span>
+            </div>
+
+            <div class="hud-chip">
+                <span>🪙</span>
+                <span id="hud-gold" class="gold-txt">260 G</span>
+            </div>
+
+            <button id="quest-hud-btn" class="hud-icon-btn" aria-label="สมุดภารกิจ">
+                📜<span id="quest-dot" class="badge-dot"></span>
+            </button>
+            <button id="sound-hud-btn" class="hud-icon-btn" aria-label="เปิดปิดเสียง">🔊</button>
+            <button id="guide-hud-btn" class="hud-icon-btn" aria-label="คู่มือและ GitHub">❓</button>
+        </div>
+
+        <div class="hud-row">
+            <div class="stamina-box">
+                <span style="font-size:0.82rem;">⚡</span>
+                <div class="stamina-track">
+                    <div id="stamina-fill" class="stamina-fill"></div>
+                </div>
+                <span id="stamina-txt" style="font-size:0.72rem; font-weight:700;">100/100</span>
+            </div>
+            <div class="hud-chip" style="font-size:0.7rem;">
+                <span>🗺️ แผนที่:</span>
+                <span id="explored-txt" style="color:#86efac;">1/4</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         2. WORLD CANVAS + DIALOGUE BOX
+         ====================================================================== -->
+    <main id="world-viewport">
+        <div id="toast-banner">ยินดีต้อนรับสู่ดินแดนผจญภัยสุขใจ!</div>
+
+        <div id="quick-floats">
+            <button id="quick-map-btn" class="float-btn">🗺️ แผนที่</button>
+            <button id="quick-shop-btn" class="float-btn">🏪 ร้านค้า</button>
+        </div>
+
+        <canvas id="world-canvas"></canvas>
+
+        <!-- กล่องโต้ตอบ / ปริศนา / ป้ายบอกทาง -->
+        <div id="dialogue-box" class="hidden">
+            <div class="dlg-header">
+                <span id="dlg-speaker">ชาวบ้าน</span>
+                <span id="dlg-tag" style="font-size:0.72rem; color:#b45309;"></span>
+            </div>
+            <div id="dlg-body" class="dlg-text">...</div>
+            <div id="dlg-actions" class="dlg-actions"></div>
+        </div>
+
+        <div id="portal-fade"></div>
+    </main>
+
+    <!-- ======================================================================
+         3. BOTTOM CONTROLS: ANALOG JOYSTICK (LEFT) + ACTION PAD (RIGHT)
+         ====================================================================== -->
+    <footer id="controls-dock">
+        <!-- แถบเลือกเครื่องมือทำฟาร์ม (แสดงอัตโนมัติเมื่ออยู่ใน map: farm) -->
+        <div id="farm-tool-strip">
+            <button class="ftool-btn active" data-ftool="hoe">⛏️ จอบ</button>
+            <button class="ftool-btn" data-ftool="seed">🌱 เมล็ด</button>
+            <button class="ftool-btn" data-ftool="water">🚿 รดน้ำ</button>
+            <button class="ftool-btn" data-ftool="harvest">🧺 เก็บ</button>
+        </div>
+
+        <div class="pad-row">
+            <!-- Analog Virtual Joystick ซ้ายมือ -->
+            <div id="joystick-zone" aria-label="จอยสติกอนาล็อกควบคุมการเดิน">
+                <div id="joystick-base">
+                    <div id="joystick-knob"></div>
+                </div>
+                <span id="joystick-label">ลากจอยสติกเพื่อเดิน</span>
+            </div>
+
+            <!-- ปุ่มแอ็กชันและกระเป๋า ขวามือ -->
+            <div class="action-cluster">
+                <div id="context-hint">เดินสำรวจหรือแตะจุดสนใจ</div>
+                <div class="action-buttons-pair">
+                    <button id="bag-quick-btn">
+                        <span style="font-size:1.25rem;">🎒</span>
+                        <span>กระเป๋า</span>
+                    </button>
+                    <button id="interact-btn">
+                        <span id="interact-icon" style="font-size:1.45rem;">✨</span>
+                        <span id="interact-label">ปุ่มแอ็กชัน</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ======================================================================
+         4. MODALS
+         ====================================================================== -->
+    <div id="map-modal" class="modal-backdrop hidden">
+        <div class="modal-sheet">
+            <div class="modal-head">
+                <span>🗺️ แผนที่ทั้ง 4 โซน (ดินแดนผจญภัยสุขใจ)</span>
+                <button class="modal-close" data-close="map-modal">✕</button>
+            </div>
+            <div id="map-modal-body" class="modal-content"></div>
+        </div>
+    </div>
+
+    <div id="bag-modal" class="modal-backdrop hidden">
+        <div class="modal-sheet">
+            <div class="modal-head">
+                <span>🎒 กระเป๋าและร้านค้า</span>
+                <button class="modal-close" data-close="bag-modal">✕</button>
+            </div>
+            <div class="modal-tabs">
+                <button class="m-tab active" data-btab="bag">🧺 กระเป๋าของฉัน</button>
+                <button class="m-tab" data-btab="seeds">🌱 ซื้อเมล็ด</button>
+                <button class="m-tab" data-btab="items">🧪 ของใช้/ฟื้นพลัง</button>
+            </div>
+            <div id="bag-modal-body" class="modal-content"></div>
+        </div>
+    </div>
+
+    <div id="quest-modal" class="modal-backdrop hidden">
+        <div class="modal-sheet">
+            <div class="modal-head">
+                <span>📜 ภารกิจสำรวจและมิตรภาพชาวบ้าน</span>
+                <button class="modal-close" data-close="quest-modal">✕</button>
+            </div>
+            <div id="quest-modal-body" class="modal-content"></div>
+        </div>
+    </div>
+
+    <div id="guide-modal" class="modal-backdrop hidden">
+        <div class="modal-sheet">
+            <div class="modal-head">
+                <span>📖 คู่มือเล่น & นำขึ้น GitHub / iPhone</span>
+                <button class="modal-close" data-close="guide-modal">✕</button>
+            </div>
+            <div class="modal-content">
+                <div class="card-row" style="flex-direction:column; align-items:flex-start;">
+                    <div class="card-title">🕹️ วิธีบังคับบน iPhone และคอมพิวเตอร์</div>
+                    <div class="card-sub" style="margin-top:4px;">
+                        • <b>จอยสติกอนาล็อกด้านซ้าย:</b> แตะแล้วลากไปทิศทางใดก็ได้เพื่อเดินลื่นไหล 360 องศา<br>
+                        • <b>ปุ่มแอ็กชันด้านขวา:</b> กดเพื่อคุยกับชาวบ้าน เก็บของ เปิดหีบ ไขปริศนา หรือทำฟาร์ม<br>
+                        • <b>แตะบนฉาก (Tap-to-Walk):</b> แตะที่พื้นเพื่อเดินไป หรือแตะตรงวัตถุ/ชาวบ้าน/ประตูเพื่อเดินเข้าไปสำรวจ<br>
+                        • คอมพิวเตอร์ใช้ <b>WASD / ลูกศร</b> เดิน และ <b>Space / Enter</b> กดปุ่มแอ็กชันได้
+                    </div>
+                </div>
+                <div class="card-row" style="flex-direction:column; align-items:flex-start;">
+                    <div class="card-title">🚀 นำขึ้น GitHub Pages และเล่นบน iPhone</div>
+                    <div class="card-sub" style="margin-top:4px;">
+                        1. บันทึกไฟล์นี้เป็นชื่อ <b>index.html</b> แล้วอัปโหลดขึ้น Repository บน GitHub<br>
+                        2. เปิด <b>Settings &gt; Pages</b> เลือก Branch เป็น <b>main</b> แล้วกด Save<br>
+                        3. เปิดลิงก์บน Safari ใน iPhone แล้วกด <b>Share &gt; Add to Home Screen</b> เพื่อเล่นแบบเต็มจอ
+                    </div>
+                </div>
+                <button id="reset-progress-btn" class="mini-btn" style="background:#ef4444; box-shadow:0 2px 0 #991b1b; padding:10px;">
+                    🗑️ ล้างข้อมูลเซฟและเริ่มใหม่
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * ดินแดนผจญภัยสุขใจ (HAPPY VALLEY ADVENTURE)
+ * Single-File 2D Top-Down Exploration, Farming & Mini-Adventure Engine
+ * ============================================================================
+ */
+(function () {
+    const TILE_SIZE = 44;
+    const SAVE_KEY = 'happy_valley_adventure_v2';
+
+    // ------------------------------------------------------------------------
+    // 1. WEB AUDIO SYNTHESIZER (Zero external audio URLs)
+    // ------------------------------------------------------------------------
+    class SoundFX {
+        constructor() {
+            this.ctx = null;
+            this.muted = localStorage.getItem('hva_muted') === 'true';
+        }
+        ensureCtx() {
+            if (!this.ctx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) this.ctx = new AC();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume().catch(() => {});
+            }
+        }
+        toggleMute() {
+            this.muted = !this.muted;
+            localStorage.setItem('hva_muted', this.muted);
+            if (!this.muted) this.playTone(659.25, 'sine', 0.09, 0.1);
+            return this.muted;
+        }
+        playTone(freq, type = 'sine', dur = 0.1, vol = 0.1) {
+            if (this.muted) return;
+            try {
+                this.ensureCtx();
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + dur);
+            } catch (_) {}
+        }
+        step(surface = 'grass') {
+            const base = surface === 'wood' ? 210 : surface === 'stone' ? 255 : 155;
+            this.playTone(base + Math.random() * 28, 'triangle', 0.045, 0.055);
+        }
+        pickup() {
+            this.playTone(523.25, 'sine', 0.08, 0.12);
+            setTimeout(() => this.playTone(783.99, 'sine', 0.12, 0.12), 65);
+        }
+        portal() {
+            this.playTone(392, 'sine', 0.12, 0.12);
+            setTimeout(() => this.playTone(523.25, 'sine', 0.12, 0.12), 80);
+            setTimeout(() => this.playTone(783.99, 'sine', 0.18, 0.12), 160);
+        }
+        coin() {
+            this.playTone(987.77, 'sine', 0.08, 0.13);
+            setTimeout(() => this.playTone(1318.51, 'sine', 0.18, 0.13), 70);
+        }
+        rune() {
+            this.playTone(440, 'triangle', 0.14, 0.11);
+            setTimeout(() => this.playTone(554.37, 'triangle', 0.14, 0.11), 85);
+            setTimeout(() => this.playTone(659.25, 'triangle', 0.2, 0.12), 170);
+        }
+        bump() {
+            this.playTone(125, 'sawtooth', 0.07, 0.06);
+        }
+    }
+    const sfx = new SoundFX();
+
+    // ------------------------------------------------------------------------
+    // 2. CROPS, FORAGEABLES & CONSUMABLES
+    // ------------------------------------------------------------------------
+    const CROPS = {
+        turnip: { id: 'turnip', name: 'หัวไชเท้า', icon: '🥬', seedPrice: 20, sellPrice: 50, days: 2 },
+        tomato: { id: 'tomato', name: 'มะเขือเทศ', icon: '🍅', seedPrice: 36, sellPrice: 90, days: 3 },
+        corn:   { id: 'corn',   name: 'ข้าวโพดหวาน', icon: '🌽', seedPrice: 58, sellPrice: 145, days: 4 }
+    };
+
+    const FORAGE_ITEMS = {
+        mushroom: { id: 'mushroom', name: 'เห็ดเรืองแสง', icon: '🍄', sellPrice: 55 },
+        berry:    { id: 'berry',    name: 'เบอร์รีป่า', icon: '🫐', sellPrice: 42 },
+        timber:   { id: 'timber',   name: 'ไม้สนหอม', icon: '🪵', sellPrice: 48 },
+        herb:     { id: 'herb',     name: 'สมุนไพรป่า', icon: '🌿', sellPrice: 52 },
+        relic:    { id: 'relic',    name: 'ศิลาจารึกทอง', icon: '🏺', sellPrice: 240 }
+    };
+
+    const CONSUMABLES = {
+        honey_tea: { id: 'honey_tea', name: 'ชาน้ำผึ้งป่า', icon: '🍵', price: 30, stamina: 45, desc: 'ฟื้นฟูพลังงาน +45' },
+        bento:     { id: 'bento',     name: 'ข้าวกล่องชาวบ้าน', icon: '🍱', price: 65, stamina: 100, desc: 'ฟื้นฟูพลังงานเต็ม 100' }
+    };
+
+    // ------------------------------------------------------------------------
+    // 3. 4 INTERCONNECTED MAPS DEFINITION
+    // Tile legend:
+    //  0 = Grass / Ground
+    //  1 = Tree / Rock / Wall (Solid)
+    //  2 = Dirt Path / Walkable Trail
+    //  3 = Water / River (Solid)
+    //  4 = Wooden Bridge (Walkable)
+    //  5 = Tillable Farm Plot (in farm map)
+    //  6 = Ancient Ruin Floor / Decorative Tile
+    // ------------------------------------------------------------------------
+    function buildMaps() {
+        // (1) ฟาร์มสุขใจ (18 x 14) - ทางออกเหนือไปหมู่บ้าน และตะวันออกเชื่อมทางเดินหมู่บ้าน
+        const farmGrid = [
+            [1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1],
+            [1,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2],
+            [1,0,0,5,5,5,5,0,2,2,2,2,2,2,2,2,2,2],
+            [1,0,0,5,5,5,5,0,2,0,0,0,0,0,0,0,0,1],
+            [1,0,0,5,5,5,5,0,2,0,0,0,0,0,0,0,0,1],
+            [1,0,0,5,5,5,5,0,2,0,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,2,2,2,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ];
+
+        // (2) หมู่บ้านริมลำธาร (18 x 14) - มีลำธารและสะพานไม้ ทางใต้กลับฟาร์ม ทางตะวันออกเข้าป่ากระซิบ
+        const villageGrid = [
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,0,0,0,2,2,2,2,4,4,2,2,2,2,0,0,0,1],
+            [1,0,0,0,2,0,0,0,4,4,0,0,0,2,0,0,0,1],
+            [1,0,0,0,2,0,3,3,3,3,3,3,0,2,0,0,0,1],
+            [1,0,0,0,2,0,3,3,3,3,3,3,0,2,2,2,2,2],
+            [1,0,0,0,2,0,3,3,3,3,3,3,0,2,2,2,2,2],
+            [1,0,0,0,2,0,0,0,4,4,0,0,0,2,0,0,0,1],
+            [1,0,0,0,2,2,2,2,4,4,2,2,2,2,0,0,0,1],
+            [1,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,1],
+            [1,1,1,1,1,1,1,2,2,2,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ];
+
+        // (3) ป่ากระซิบ (18 x 14) - ทางตะวันตกกลับหมู่บ้าน ทางเหนือไปซากวิหารโบราณ
+        const forestGrid = [
+            [1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1],
+            [1,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,1],
+            [2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,1],
+            [2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ];
+
+        // (4) ซากวิหารโบราณ (18 x 14) - ทางใต้กลับป่ากระซิบ มีเสารูนและหีบปริศนา
+        const ruinsGrid = [
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+            [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+            [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+            [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+            [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+            [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+            [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+            [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+            [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+            [1,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+            [1,6,6,6,6,6,6,2,2,2,6,6,6,6,6,6,6,1],
+            [1,1,1,1,1,1,1,2,2,2,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ];
+
+        return {
+            farm: {
+                id: 'farm',
+                name: 'ฟาร์มสุขใจ',
+                icon: '🏡',
+                theme: 'farm',
+                cols: 18,
+                rows: 14,
+                grid: farmGrid,
+                portals: [
+                    { id: 'farm_to_village_n', tx: 8, ty: 0, tw: 2, th: 1, targetMap: 'village', spawnX: 8.5, spawnY: 10.5, label: 'ไปหมู่บ้านริมลำธาร (เหนือ)' },
+                    { id: 'farm_to_village_e', tx: 17, ty: 3, tw: 1, th: 2, targetMap: 'village', spawnX: 4.5, spawnY: 6.5, label: 'ไปหมู่บ้านริมลำธาร (ตะวันออก)' }
+                ],
+                props: [
+                    { id: 'cottage', x: 2.5, y: 1.5, icon: '🏠', solid: true, label: 'บ้านไร่ & นอนพัก', kind: 'bed' },
+                    { id: 'ship_box', x: 5.2, y: 2.1, icon: '📦', solid: true, label: 'กล่องส่งของขาย', kind: 'ship' },
+                    { id: 'farm_sign', x: 7.4, y: 3.3, icon: '🪧', solid: true, label: 'ป้ายบอกทาง', kind: 'sign', text: 'ทิศเหนือ & ตะวันออก: หมู่บ้านริมลำธาร | ใช้แถบเครื่องมือด้านล่างเพื่อปลูกผักในแปลงดินได้เลย!' }
+                ],
+                npcs: []
+            },
+            village: {
+                id: 'village',
+                name: 'หมู่บ้านริมลำธาร',
+                icon: '🏘️',
+                theme: 'village',
+                cols: 18,
+                rows: 14,
+                grid: villageGrid,
+                portals: [
+                    { id: 'village_to_farm_s', tx: 7, ty: 12, tw: 3, th: 1, targetMap: 'farm', spawnX: 8.5, spawnY: 1.6, label: 'กลับฟาร์มสุขใจ (ใต้)' },
+                    { id: 'village_to_forest_e', tx: 17, ty: 6, tw: 1, th: 2, targetMap: 'forest', spawnX: 1.5, spawnY: 6.5, label: 'เข้าป่ากระซิบ (ตะวันออก)' }
+                ],
+                props: [
+                    { id: 'shop_stall', x: 3.0, y: 2.0, icon: '🏪', solid: true, label: 'ร้านค้าและขายผลผลิต', kind: 'shop' },
+                    { id: 'fountain', x: 11.5, y: 2.2, icon: '⛲', solid: true, label: 'น้ำพุริมลำธาร', kind: 'fountain' },
+                    { id: 'vil_sign', x: 6.4, y: 3.2, icon: '🪧', solid: true, label: 'ป้ายหมู่บ้าน', kind: 'sign', text: 'ยินดีต้อนรับสู่หมู่บ้านริมลำธาร! ข้ามสะพานไม้เพื่อพบชาวบ้าน และเดินไปทางขวาเพื่อเข้าสู่ป่ากระซิบ' }
+                ],
+                npcs: [
+                    {
+                        id: 'mina',
+                        name: 'คุณมินา',
+                        role: 'ผู้ดูแลร้านค้าและชาวสวน',
+                        x: 4.5,
+                        y: 4.5,
+                        icon: '👩‍🌾',
+                        questId: 'q_mina_tomato',
+                        greet: 'สวัสดีจ้า! อากาศริมลำธารวันนี้สดชื่นมากเลย อยากได้เมล็ดพันธุ์หรือขายของก็บอกได้เลยนะ'
+                    },
+                    {
+                        id: 'tawan',
+                        name: 'ลุงตะวัน',
+                        role: 'นักเล่าเรื่องประจำหมู่บ้าน',
+                        x: 11.2,
+                        y: 8.6,
+                        icon: '🧓',
+                        questId: 'q_tawan_shroom',
+                        greet: 'ลึกเข้าไปในป่ากระซิบมีซากวิหารโบราณซ่อนอยู่ ลองสำรวจดูสิ อาจจะเจอสมบัติล้ำค่า!'
+                    }
+                ]
+            },
+            forest: {
+                id: 'forest',
+                name: 'ป่ากระซิบ',
+                icon: '🌲',
+                theme: 'forest',
+                cols: 18,
+                rows: 14,
+                grid: forestGrid,
+                portals: [
+                    { id: 'forest_to_village_w', tx: 0, ty: 6, tw: 1, th: 2, targetMap: 'village', spawnX: 15.6, spawnY: 6.5, label: 'กลับหมู่บ้านริมลำธาร (ตะวันตก)' },
+                    { id: 'forest_to_ruins_n', tx: 8, ty: 0, tw: 2, th: 1, targetMap: 'ruins', spawnX: 8.5, spawnY: 10.6, label: 'เข้าสู่ซากวิหารโบราณ (เหนือ)' }
+                ],
+                props: [
+                    { id: 'forest_sign', x: 6.5, y: 5.5, icon: '🪧', solid: true, label: 'ป้ายเตือนในป่า', kind: 'sign', text: 'ป่ากระซิบ: เก็บเห็ด เบอร์รี ไม้สน และสมุนไพรได้ตามจุดเรืองแสง ทางเหนือคือซากวิหารโบราณ' }
+                ],
+                npcs: [
+                    {
+                        id: 'lyra',
+                        name: 'ไลรา',
+                        role: 'นักพฤกษศาสตร์แห่งพงไพร',
+                        x: 12.2,
+                        y: 4.5,
+                        icon: '🧝‍♀️',
+                        questId: 'q_lyra_herb',
+                        greet: 'ป่ากระซิบคอยปกป้องของวิเศษเอาไว้ ถ้าเก็บสมุนไพรหรือของป่าได้ อย่าลืมแบ่งปันภารกิจกันนะ'
+                    }
+                ]
+            },
+            ruins: {
+                id: 'ruins',
+                name: 'ซากวิหารโบราณ',
+                icon: '🏛️',
+                theme: 'ruins',
+                cols: 18,
+                rows: 14,
+                grid: ruinsGrid,
+                portals: [
+                    { id: 'ruins_to_forest_s', tx: 7, ty: 12, tw: 3, th: 1, targetMap: 'forest', spawnX: 8.5, spawnY: 1.6, label: 'กลับสู่ป่ากระซิบ (ใต้)' }
+                ],
+                props: [
+                    { id: 'pillar_1', x: 5.0, y: 4.2, icon: '🗿', solid: true, label: 'เสารูนที่ 1 (เปลวไฟ)', kind: 'pillar', pillarIndex: 0 },
+                    { id: 'pillar_2', x: 12.5, y: 4.2, icon: '🗿', solid: true, label: 'เสารูนที่ 2 (สายน้ำ)', kind: 'pillar', pillarIndex: 1 },
+                    { id: 'ancient_chest', x: 8.8, y: 2.6, icon: '🧰', solid: true, label: 'หีบสมบัติโบราณ', kind: 'chest' }
+                ],
+                npcs: []
+            }
+        };
+    }
+
+    const MAPS = buildMaps();
+
+    const FORAGE_SPOTS = [
+        // Forest forage spots
+        { id: 'f_mush_1', map: 'forest', x: 3.5, y: 3.2, item: 'mushroom', label: 'เห็ดเรืองแสง' },
+        { id: 'f_berry_1', map: 'forest', x: 13.5, y: 8.5, item: 'berry', label: 'เบอร์รีป่า' },
+        { id: 'f_wood_1', map: 'forest', x: 4.2, y: 9.8, item: 'timber', label: 'ไม้สนหอม' },
+        { id: 'f_herb_1', map: 'forest', x: 14.2, y: 3.0, item: 'herb', label: 'สมุนไพรป่า' },
+        { id: 'f_berry_2', map: 'forest', x: 6.5, y: 10.2, item: 'berry', label: 'เบอร์รีป่า' },
+        // Ruins forage / relic spots
+        { id: 'r_relic_1', map: 'ruins', x: 3.2, y: 8.8, item: 'relic', label: 'ศิลาจารึกทอง' },
+        { id: 'r_herb_1', map: 'ruins', x: 14.2, y: 8.8, item: 'herb', label: 'สมุนไพรโบราณ' }
+    ];
+
+    const QUESTS = [
+        {
+            id: 'q_mina_tomato',
+            npcName: 'คุณมินา',
+            title: 'ส่งมะเขือเทศสด 2 ลูก',
+            desc: 'ปลูกมะเขือเทศในฟาร์มสุขใจจนโตเต็มที่ แล้วนำมาส่งให้คุณมินาที่หมู่บ้านริมลำธาร',
+            itemKey: 'tomato',
+            itemIcon: '🍅',
+            needCount: 2,
+            rewardGold: 180,
+            rewardHeart: 1
+        },
+        {
+            id: 'q_tawan_shroom',
+            npcName: 'ลุงตะวัน',
+            title: 'เก็บเห็ดเรืองแสง 2 ดอก',
+            desc: 'เดินไปทางตะวันออกของหมู่บ้านเข้าสู่ป่ากระซิบ แล้วเก็บเห็ดเรืองแสงมาให้ลุงตะวัน',
+            itemKey: 'mushroom',
+            itemIcon: '🍄',
+            needCount: 2,
+            rewardGold: 160,
+            rewardHeart: 1
+        },
+        {
+            id: 'q_lyra_herb',
+            npcName: 'ไลรา',
+            title: 'รวบรวมสมุนไพรป่า 2 ต้น',
+            desc: 'สำรวจทั่วป่ากระซิบหรือซากวิหารโบราณเพื่อเก็บสมุนไพรป่าส่งให้ไลรา',
+            itemKey: 'herb',
+            itemIcon: '🌿',
+            needCount: 2,
+            rewardGold: 220,
+            rewardHeart: 1
+        }
+    ];
+
+    // ------------------------------------------------------------------------
+    // 4. DEFAULT STATE & LOCALSTORAGE SAVE/LOAD
+    // ------------------------------------------------------------------------
+    function createDefaultState() {
+        const plots = {};
+        for (let r = 4; r <= 7; r++) {
+            for (let c = 3; c <= 6; c++) {
+                plots[`${c},${r}`] = { tilled: false, watered: false, crop: null, age: 0 };
+            }
+        }
+        return {
+            day: 1,
+            gold: 260,
+            stamina: 100,
+            maxStamina: 100,
+            currentMap: 'farm',
+            exploredMaps: ['farm'],
+            player: {
+                x: 8.5,
+                y: 5.5,
+                vx: 0,
+                vy: 0,
+                facing: 'down',
+                walkCycle: 0
+            },
+            selectedCrop: 'turnip',
+            farmTool: 'hoe',
+            plots,
+            shippingQueue: [],
+            bag: {
+                seeds: { turnip: 4, tomato: 2, corn: 1 },
+                harvest: { turnip: 0, tomato: 0, corn: 0 },
+                forage: { mushroom: 0, berry: 0, timber: 0, herb: 0, relic: 0 },
+                consumables: { honey_tea: 1, bento: 0 }
+            },
+            forageCooldowns: {}, // spotId -> day when respawned
+            hearts: { mina: 1, tawan: 1, lyra: 1 },
+            completedQuests: [],
+            pillarsLit: [false, false],
+            chestOpened: false
+        };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(SAVE_KEY);
+            if (!raw) return createDefaultState();
+            const parsed = JSON.parse(raw);
+            const def = createDefaultState();
+            return {
+                ...def,
+                ...parsed,
+                player: { ...def.player, ...(parsed.player || {}) },
+                bag: {
+                    seeds: { ...def.bag.seeds, ...(parsed.bag?.seeds || {}) },
+                    harvest: { ...def.bag.harvest, ...(parsed.bag?.harvest || {}) },
+                    forage: { ...def.bag.forage, ...(parsed.bag?.forage || {}) },
+                    consumables: { ...def.bag.consumables, ...(parsed.bag?.consumables || {}) }
+                },
+                hearts: { ...def.hearts, ...(parsed.hearts || {}) },
+                pillarsLit: Array.isArray(parsed.pillarsLit) ? parsed.pillarsLit : [false, false]
+            };
+        } catch (_) {
+            return createDefaultState();
+        }
+    }
+
+    function saveState() {
+        try {
+            localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        } catch (_) {}
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. DOM REFERENCES & TOAST / DIALOGUE HELPERS
+    // ------------------------------------------------------------------------
+    const canvas = document.getElementById('world-canvas');
+    const ctx = canvas.getContext('2d');
+    const viewport = document.getElementById('world-viewport');
+
+    const hudMapIcon = document.getElementById('hud-map-icon');
+    const hudMapName = document.getElementById('hud-map-name');
+    const hudDay = document.getElementById('hud-day');
+    const hudGold = document.getElementById('hud-gold');
+    const staminaFill = document.getElementById('stamina-fill');
+    const staminaTxt = document.getElementById('stamina-txt');
+    const exploredTxt = document.getElementById('explored-txt');
+    const questDot = document.getElementById('quest-dot');
+    const soundBtn = document.getElementById('sound-hud-btn');
+    const toastBanner = document.getElementById('toast-banner');
+    const farmToolStrip = document.getElementById('farm-tool-strip');
+    const contextHint = document.getElementById('context-hint');
+    const interactBtn = document.getElementById('interact-btn');
+    const interactIcon = document.getElementById('interact-icon');
+    const interactLabel = document.getElementById('interact-label');
+    const portalFade = document.getElementById('portal-fade');
+
+    const dlgBox = document.getElementById('dialogue-box');
+    const dlgSpeaker = document.getElementById('dlg-speaker');
+    const dlgTag = document.getElementById('dlg-tag');
+    const dlgBody = document.getElementById('dlg-body');
+    const dlgActions = document.getElementById('dlg-actions');
+
+    let toastTimer = null;
+    function showToast(msg) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastBanner.classList.remove('show'), 2200);
+    }
+
+    function openDialogue(speaker, tag, text, buttons = []) {
+        dlgSpeaker.textContent = speaker;
+        dlgTag.textContent = tag || '';
+        dlgBody.innerHTML = text;
+        dlgActions.innerHTML = '';
+        buttons.forEach((b) => {
+            const btn = document.createElement('button');
+            btn.className = `dlg-btn ${b.cls || 'secondary'}`;
+            btn.textContent = b.label;
+            btn.addEventListener('click', () => {
+                sfx.playTone(540, 'sine', 0.06, 0.08);
+                if (b.onClick) b.onClick();
+            });
+            dlgActions.appendChild(btn);
+        });
+        dlgBox.classList.remove('hidden');
+    }
+
+    function closeDialogue() {
+        dlgBox.classList.add('hidden');
+    }
+
+    function syncHUD() {
+        const mapObj = MAPS[state.currentMap];
+        hudMapIcon.textContent = mapObj.icon;
+        hudMapName.textContent = mapObj.name;
+        hudDay.textContent = `วันที่ ${state.day}`;
+        hudGold.textContent = `${state.gold} G`;
+
+        const pct = Math.max(0, Math.min(100, (state.stamina / state.maxStamina) * 100));
+        staminaFill.style.width = `${pct}%`;
+        staminaFill.classList.toggle('low', pct <= 25);
+        staminaTxt.textContent = `${Math.round(state.stamina)}/${state.maxStamina}`;
+
+        exploredTxt.textContent = `${state.exploredMaps.length}/4`;
+        soundBtn.textContent = sfx.muted ? '🔇' : '🔊';
+
+        // Show farm tools only when in farm map
+        farmToolStrip.classList.toggle('visible', state.currentMap === 'farm');
+
+        // Check if any quest can be turned in right now
+        const canTurnIn = QUESTS.some((q) => {
+            if (state.completedQuests.includes(q.id)) return false;
+            const have = (state.bag.harvest[q.itemKey] || 0) + (state.bag.forage[q.itemKey] || 0);
+            return have >= q.needCount;
+        });
+        questDot.style.display = canTurnIn ? 'block' : 'none';
+    }
+
+    // ------------------------------------------------------------------------
+    // 6. COLLISION, WORLD INTERACTION & MAP TRANSITIONS
+    // ------------------------------------------------------------------------
+    let isTransitioning = false;
+    let tapTarget = null; // { x, y, actionTarget } for optional tap-to-walk
+
+    function isTileSolid(mapObj, col, row) {
+        if (col < 0 || row < 0 || col >= mapObj.cols || row >= mapObj.rows) return true;
+        const t = mapObj.grid[row][col];
+        return t === 1 || t === 3; // trees/rocks/walls or water
+    }
+
+    function canMoveTo(mapObj, nx, ny) {
+        // Allow stepping onto exit portals even if edge
+        const r = 0.28;
+        const corners = [
+            [nx - r, ny - r],
+            [nx + r, ny - r],
+            [nx - r, ny + r],
+            [nx + r, ny + r]
+        ];
+        for (const [cx, cy] of corners) {
+            const col = Math.floor(cx);
+            const row = Math.floor(cy);
+            if (isTileSolid(mapObj, col, row)) return false;
+        }
+        // Check solid props
+        for (const p of mapObj.props) {
+            if (!p.solid) continue;
+            const dx = Math.abs(nx - p.x);
+            const dy = Math.abs(ny - p.y);
+            if (dx < 0.56 && dy < 0.48) return false;
+        }
+        // Check NPCs
+        for (const npc of mapObj.npcs) {
+            const dist = Math.hypot(nx - npc.x, ny - npc.y);
+            if (dist < 0.52) return false;
+        }
+        return true;
+    }
+
+    function checkPortalUnderPlayer(mapObj) {
+        if (isTransitioning) return;
+        const px = state.player.x;
+        const py = state.player.y;
+        for (const portal of mapObj.portals) {
+            if (
+                px >= portal.tx - 0.15 &&
+                px <= portal.tx + portal.tw + 0.15 &&
+                py >= portal.ty - 0.15 &&
+                py <= portal.ty + portal.th + 0.15
+            ) {
+                travelToMap(portal.targetMap, portal.spawnX, portal.spawnY, portal.label);
+                return;
+            }
+        }
+    }
+
+    function travelToMap(targetMapId, spawnX, spawnY, reasonLabel = '') {
+        if (isTransitioning || !MAPS[targetMapId]) return;
+        isTransitioning = true;
+        tapTarget = null;
+        closeDialogue();
+        sfx.portal();
+        portalFade.classList.add('active');
+
+        setTimeout(() => {
+            state.currentMap = targetMapId;
+            state.player.x = spawnX;
+            state.player.y = spawnY;
+            state.player.vx = 0;
+            state.player.vy = 0;
+            if (!state.exploredMaps.includes(targetMapId)) {
+                state.exploredMaps.push(targetMapId);
+            }
+            syncHUD();
+            saveState();
+            if (reasonLabel) showToast(`เข้าสู่ ${MAPS[targetMapId].name}`);
+            portalFade.classList.remove('active');
+            setTimeout(() => {
+                isTransitioning = false;
+            }, 220);
+        }, 230);
+    }
+
+    // Find nearest interactable object / NPC / forage spot / farm plot
+    function findNearestInteractable() {
+        const mapObj = MAPS[state.currentMap];
+        const px = state.player.x;
+        const py = state.player.y;
+
+        let best = null;
+        let bestDist = 1.65;
+
+        // 1. NPCs
+        for (const npc of mapObj.npcs) {
+            const d = Math.hypot(px - npc.x, py - npc.y);
+            if (d < bestDist) {
+                bestDist = d;
+                best = { type: 'npc', data: npc, label: `คุยกับ ${npc.name}`, icon: '💬' };
+            }
+        }
+
+        // 2. Props
+        for (const prop of mapObj.props) {
+            const d = Math.hypot(px - prop.x, py - prop.y);
+            if (d < bestDist) {
+                bestDist = d;
+                best = { type: 'prop', data: prop, label: prop.label, icon: prop.icon };
+            }
+        }
+
+        // 3. Available Forage Spots in current map
+        for (const spot of FORAGE_SPOTS) {
+            if (spot.map !== state.currentMap) continue;
+            const respawnDay = state.forageCooldowns[spot.id] || 0;
+            if (state.day < respawnDay) continue;
+            const d = Math.hypot(px - spot.x, py - spot.y);
+            if (d < bestDist) {
+                bestDist = d;
+                best = { type: 'forage', data: spot, label: `เก็บ ${spot.label}`, icon: FORAGE_ITEMS[spot.item].icon };
+            }
+        }
+
+        // 4. Farm plot in front of player or right under player (when in farm map)
+        if (state.currentMap === 'farm') {
+            const dirVec = {
+                up: [0, -0.75],
+                down: [0, 0.75],
+                left: [-0.75, 0],
+                right: [0.75, 0]
+            }[state.player.facing] || [0, 0.75];
+
+            const checkCoords = [
+                [Math.floor(px + dirVec[0]), Math.floor(py + dirVec[1])],
+                [Math.floor(px), Math.floor(py)]
+            ];
+            for (const [col, row] of checkCoords) {
+                const key = `${col},${row}`;
+                if (state.plots[key]) {
+                    const plot = state.plots[key];
+                    let pLabel = 'ทำฟาร์ม';
+                    let pIcon = '⛏️';
+                    if (plot.crop) {
+                        const crop = CROPS[plot.crop.id];
+                        if (plot.crop.stage >= crop.days) {
+                            pLabel = `เก็บ ${crop.name}`;
+                            pIcon = '🧺';
+                        } else if (!plot.watered) {
+                            pLabel = `รดน้ำ ${crop.name}`;
+                            pIcon = '🚿';
+                        } else {
+                            pLabel = `${crop.name} (โต ${plot.crop.stage}/${crop.days} วัน)`;
+                            pIcon = '🌱';
+                        }
+                    } else if (!plot.tilled) {
+                        pLabel = 'พรวนดินแปลงผัก';
+                        pIcon = '⛏️';
+                    } else {
+                        const sc = CROPS[state.selectedCrop];
+                        pLabel = `ปลูกเมล็ด${sc.name}`;
+                        pIcon = '🌱';
+                    }
+                    if (!best) {
+                        best = { type: 'plot', key, col, row, plot, label: pLabel, icon: pIcon };
+                    }
+                    break;
+                }
+            }
+        }
+
+        return best;
+    }
+
+    function updateContextHint() {
+        const target = findNearestInteractable();
+        if (target) {
+            contextHint.textContent = target.label;
+            interactIcon.textContent = target.icon;
+            interactLabel.textContent = 'ปุ่มแอ็กชัน';
+        } else {
+            contextHint.textContent = 'ลากจอยสติกซ้ายเพื่อเดิน';
+            interactIcon.textContent = '✨';
+            interactLabel.textContent = 'สำรวจ';
+        }
+    }
+
+    // Main Action Button handler
+    function triggerContextualAction(forcedTarget = null) {
+        sfx.ensureCtx();
+        if (!dlgBox.classList.contains('hidden')) {
+            closeDialogue();
+            return;
+        }
+
+        const target = forcedTarget || findNearestInteractable();
+        if (!target) {
+            showToast('เดินเข้าใกล้ชาวบ้าน ของป่า แปลงผัก หรือป้ายเพื่อสำรวจ');
+            sfx.bump();
+            return;
+        }
+
+        if (target.type === 'npc') {
+            interactWithNPC(target.data);
+        } else if (target.type === 'prop') {
+            interactWithProp(target.data);
+        } else if (target.type === 'forage') {
+            collectForage(target.data);
+        } else if (target.type === 'plot') {
+            interactWithPlot(target);
+        }
+    }
+
+    function collectForage(spot) {
+        if (state.stamina < 4) {
+            showToast('พลังงานน้อย! กินของฟื้นพลังหรือนอนพักผ่อนก่อนนะ');
+            sfx.bump();
+            return;
+        }
+        const item = FORAGE_ITEMS[spot.item];
+        state.stamina = Math.max(0, state.stamina - 4);
+        state.bag.forage[spot.item] = (state.bag.forage[spot.item] || 0) + 1;
+        state.forageCooldowns[spot.id] = state.day + 2;
+        sfx.pickup();
+        showToast(`เก็บ ${item.icon} ${item.name} สำเร็จ! (-4 พลังงาน)`);
+        syncHUD();
+        saveState();
+    }
+
+    function interactWithPlot(plotTarget) {
+        const plot = plotTarget.plot;
+
+        // If crop is ready to harvest, always harvest conveniently
+        if (plot.crop) {
+            const crop = CROPS[plot.crop.id];
+            if (plot.crop.stage >= crop.days) {
+                state.bag.harvest[crop.id] = (state.bag.harvest[crop.id] || 0) + 1;
+                plot.crop = null;
+                plot.watered = false;
+                sfx.pickup();
+                showToast(`เก็บเกี่ยว ${crop.icon} ${crop.name} แล้ว!`);
+                syncHUD();
+                saveState();
+                return;
+            }
+        }
+
+        const tool = state.farmTool;
+        if (tool === 'hoe') {
+            if (plot.tilled) {
+                showToast('แปลงนี้พรวนดินแล้ว เลือก "เมล็ด" เพื่อปลูกได้เลย');
+                return;
+            }
+            if (state.stamina < 3) {
+                showToast('พลังงานไม่พอพรวนดิน!');
+                return;
+            }
+            plot.tilled = true;
+            state.stamina = Math.max(0, state.stamina - 3);
+            sfx.step('wood');
+            showToast('พรวนดินแปลงผักเรียบร้อย (-3 พลังงาน)');
+        } else if (tool === 'seed') {
+            if (!plot.tilled) {
+                showToast('ต้องพรวนดินก่อนปลูกเมล็ดนะ!');
+                return;
+            }
+            if (plot.crop) {
+                showToast('แปลงนี้มีต้นไม้ปลูกอยู่แล้ว');
+                return;
+            }
+            const cropKey = state.selectedCrop;
+            const haveSeeds = state.bag.seeds[cropKey] || 0;
+            if (haveSeeds <= 0) {
+                showToast(`เมล็ด${CROPS[cropKey].name}หมด! ซื้อเพิ่มได้ที่ร้านค้า`);
+                openBagModal('seeds');
+                return;
+            }
+            state.bag.seeds[cropKey] -= 1;
+            plot.crop = { id: cropKey, stage: 0 };
+            plot.watered = false;
+            sfx.pickup();
+            showToast(`ปลูกเมล็ด${CROPS[cropKey].icon} ${CROPS[cropKey].name} แล้ว!`);
+        } else if (tool === 'water') {
+            if (!plot.crop) {
+                showToast('ยังไม่มีต้นพืชให้รดน้ำในแปลงนี้');
+                return;
+            }
+            if (plot.watered) {
+                showToast('รดน้ำแปลงนี้แล้ววันนี้');
+                return;
+            }
+            if (state.stamina < 2) {
+                showToast('พลังงานไม่พอรดน้ำ!');
+                return;
+            }
+            plot.watered = true;
+            state.stamina = Math.max(0, state.stamina - 2);
+            sfx.step('water');
+            showToast('รดน้ำต้นพืชเรียบร้อย (-2 พลังงาน)');
+        } else if (tool === 'harvest') {
+            showToast('พืชยังไม่โตเต็มที่ รดน้ำทุกวันจนครบกำหนดนะ');
+        }
+
+        syncHUD();
+        saveState();
+    }
+
+    function interactWithProp(prop) {
+        if (prop.kind === 'sign') {
+            openDialogue(prop.label, 'ป้ายไม้', prop.text, [
+                { label: 'ปิด', cls: 'primary', onClick: closeDialogue }
+            ]);
+        } else if (prop.kind === 'bed') {
+            openDialogue(
+                'บ้านไร่สุขใจ',
+                `คืนวันที่ ${state.day}`,
+                'ต้องการนอนหลับพักผ่อนเพื่อเข้าสู่วันใหม่ไหม? พลังงานจะฟื้นฟูเต็ม 100 และพืชที่รดน้ำไว้จะเติบโตขึ้น 1 ขั้น!',
+                [
+                    { label: 'นอนพักผ่อน (วันถัดไป)', cls: 'primary', onClick: advanceDay },
+                    { label: 'ยังไม่นอน', cls: 'secondary', onClick: closeDialogue }
+                ]
+            );
+        } else if (prop.kind === 'ship') {
+            const totalItems = Object.values(state.bag.harvest).reduce((a, b) => a + b, 0) +
+                               Object.values(state.bag.forage).reduce((a, b) => a + b, 0);
+            openDialogue(
+                'กล่องส่งของขาย',
+                'ส่งออกผลผลิต',
+                `ในกระเป๋ามีผลผลิต/ของป่าพร้อมขายรวม <b>${totalItems}</b> ชิ้น กดส่งขายเพื่อรับเงินทันทีได้เลย!`,
+                [
+                    { label: 'ขายผลผลิตทั้งหมด', cls: 'gold', onClick: () => { sellAllSellables(); closeDialogue(); } },
+                    { label: 'ปิด', cls: 'secondary', onClick: closeDialogue }
+                ]
+            );
+        } else if (prop.kind === 'shop') {
+            openDialogue(
+                'ร้านค้าหมู่บ้านริมลำธาร',
+                `เงินของคุณ: ${state.gold} G`,
+                'ยินดีต้อนรับ! เลือกซื้อเมล็ดพันธุ์ ของฟื้นฟูพลังงาน หรือขายของป่าและพืชผลได้เลย',
+                [
+                    { label: 'ซื้อเมล็ดพันธุ์', cls: 'primary', onClick: () => { closeDialogue(); openBagModal('seeds'); } },
+                    { label: 'ขายของในกระเป๋า', cls: 'gold', onClick: () => { closeDialogue(); openBagModal('bag'); } },
+                    { label: 'ปิด', cls: 'secondary', onClick: closeDialogue }
+                ]
+            );
+        } else if (prop.kind === 'fountain') {
+            sfx.rune();
+            state.stamina = Math.min(state.maxStamina, state.stamina + 10);
+            syncHUD();
+            saveState();
+            openDialogue(
+                'น้ำพุริมลำธาร',
+                'สายน้ำบริสุทธิ์',
+                'ละอองน้ำเย็นฉ่ำช่วยคลายเหนื่อย ฟื้นฟูพลังงาน +10 หน่วย!',
+                [{ label: 'ขอบคุณ', cls: 'primary', onClick: closeDialogue }]
+            );
+        } else if (prop.kind === 'pillar') {
+            const idx = prop.pillarIndex;
+            state.pillarsLit[idx] = !state.pillarsLit[idx];
+            sfx.rune();
+            saveState();
+            const litCount = state.pillarsLit.filter(Boolean).length;
+            openDialogue(
+                prop.label,
+                `เสาเรืองแสง ${litCount}/2 ต้น`,
+                state.pillarsLit[idx]
+                    ? 'อักษรรูนบนเสาส่องแสงสีฟ้าสว่างไสว! เมื่อจุดเสารูนครบทั้ง 2 ต้น หีบสมบัติโบราณด้านบนจะเปิดออกได้'
+                    : 'แสงบนเสารูนดับลงชั่วคราว ลองจุดให้สว่างทั้ง 2 ต้นพร้อมกันนะ',
+                [{ label: 'เข้าใจแล้ว', cls: 'primary', onClick: closeDialogue }]
+            );
+        } else if (prop.kind === 'chest') {
+            if (state.chestOpened) {
+                openDialogue(
+                    'หีบสมบัติโบราณ',
+                    'เปิดแล้ว',
+                    'หีบโบราณเปิดออกและมอบสมบัติล้ำค่าให้คุณไปแล้วเมื่อไม่นานมานี้',
+                    [{ label: 'ปิด', cls: 'secondary', onClick: closeDialogue }]
+                );
+                return;
+            }
+            const allLit = state.pillarsLit[0] && state.pillarsLit[1];
+            if (!allLit) {
+                openDialogue(
+                    'หีบสมบัติโบราณ',
+                    'ล็อกด้วยพลังรูน',
+                    'หีบถูกผนึกไว้ด้วยพลังวิเศษ! ต้องจุด <b>เสารูนที่ 1 (ซ้าย)</b> และ <b>เสารูนที่ 2 (ขวา)</b> ให้สว่างครบทั้ง 2 ต้นก่อนจึงจะเปิดได้',
+                    [{ label: 'ตกลง', cls: 'secondary', onClick: closeDialogue }]
+                );
+                return;
+            }
+            state.chestOpened = true;
+            state.gold += 350;
+            state.bag.forage.relic = (state.bag.forage.relic || 0) + 1;
+            sfx.coin();
+            syncHUD();
+            saveState();
+            openDialogue(
+                'หีบสมบัติโบราณ',
+                'ปลดผนึกสำเร็จ!',
+                'แสงสว่างเจิดจ้าพุ่งขึ้นจากหีบ! คุณได้รับ <b>+350 G</b> และ <b>🏺 ศิลาจารึกทอง 1 ชิ้น</b>!',
+                [{ label: 'ยอดเยี่ยม!', cls: 'gold', onClick: closeDialogue }]
+            );
+        }
+    }
+
+    function interactWithNPC(npc) {
+        const hearts = state.hearts[npc.id] || 1;
+        const heartStr = '❤️'.repeat(Math.min(5, hearts));
+        const quest = QUESTS.find((q) => q.id === npc.questId);
+        const btns = [];
+
+        if (quest && !state.completedQuests.includes(quest.id)) {
+            const have = (state.bag.harvest[quest.itemKey] || 0) + (state.bag.forage[quest.itemKey] || 0);
+            if (have >= quest.needCount) {
+                btns.push({
+                    label: `ส่งภารกิจ (${quest.itemIcon} x${quest.needCount})`,
+                    cls: 'gold',
+                    onClick: () => {
+                        turnInQuest(quest, npc);
+                    }
+                });
+            } else {
+                btns.push({
+                    label: `ภารกิจ: ${quest.title} (${have}/${quest.needCount})`,
+                    cls: 'secondary',
+                    onClick: () => {
+                        openDialogue(
+                            npc.name,
+                            heartStr,
+                            `${quest.desc}<br><br>ตอนนี้คุณมี <b>${quest.itemIcon} ${have}/${quest.needCount}</b> ชิ้น`,
+                            [{ label: 'รับทราบ', cls: 'primary', onClick: closeDialogue }]
+                        );
+                    }
+                });
+            }
+        }
+
+        if (npc.id === 'mina') {
+            btns.push({
+                label: 'เปิดร้านค้า',
+                cls: 'primary',
+                onClick: () => {
+                    closeDialogue();
+                    openBagModal('seeds');
+                }
+            });
+        }
+
+        btns.push({ label: 'ลาก่อน', cls: 'secondary', onClick: closeDialogue });
+
+        openDialogue(npc.name, `${npc.role} • ${heartStr}`, npc.greet, btns);
+    }
+
+    function turnInQuest(quest, npc) {
+        let need = quest.needCount;
+        if (state.bag.harvest[quest.itemKey]) {
+            const take = Math.min(need, state.bag.harvest[quest.itemKey]);
+            state.bag.harvest[quest.itemKey] -= take;
+            need -= take;
+        }
+        if (need > 0 && state.bag.forage[quest.itemKey]) {
+            const take = Math.min(need, state.bag.forage[quest.itemKey]);
+            state.bag.forage[quest.itemKey] -= take;
+            need -= take;
+        }
+        state.completedQuests.push(quest.id);
+        state.gold += quest.rewardGold;
+        state.hearts[npc.id] = (state.hearts[npc.id] || 1) + (quest.rewardHeart || 1);
+        sfx.coin();
+        syncHUD();
+        saveState();
+        openDialogue(
+            npc.name,
+            'ภารกิจสำเร็จ!',
+            `ขอบคุณมากๆ เลยนะ! รับรางวัล <b>+${quest.rewardGold} G</b> และหัวใจความสนิทเพิ่มขึ้น ❤️!`,
+            [{ label: 'ดีใจจัง', cls: 'primary', onClick: closeDialogue }]
+        );
+    }
+
+    function sellAllSellables() {
+        let earned = 0;
+        let count = 0;
+        Object.keys(CROPS).forEach((k) => {
+            const amt = state.bag.harvest[k] || 0;
+            if (amt > 0) {
+                earned += amt * CROPS[k].sellPrice;
+                count += amt;
+                state.bag.harvest[k] = 0;
+            }
+        });
+        Object.keys(FORAGE_ITEMS).forEach((k) => {
+            const amt = state.bag.forage[k] || 0;
+            if (amt > 0) {
+                earned += amt * FORAGE_ITEMS[k].sellPrice;
+                count += amt;
+                state.bag.forage[k] = 0;
+            }
+        });
+        if (count === 0) {
+            showToast('ไม่มีผลผลิตหรือของป่าสำหรับขายในกระเป๋า');
+            return;
+        }
+        state.gold += earned;
+        sfx.coin();
+        showToast(`ขายของ ${count} ชิ้น ได้รับ +${earned} G!`);
+        syncHUD();
+        saveState();
+    }
+
+    function advanceDay() {
+        closeDialogue();
+        state.day += 1;
+        state.stamina = state.maxStamina;
+        // Grow watered crops
+        Object.values(state.plots).forEach((plot) => {
+            if (plot.crop && plot.watered) {
+                const crop = CROPS[plot.crop.id];
+                plot.crop.stage = Math.min(crop.days, plot.crop.stage + 1);
+            }
+            plot.watered = false;
+        });
+        sfx.portal();
+        syncHUD();
+        saveState();
+        showToast(`อรุณสวัสดิ์! เข้าสู่วันที่ ${state.day} พลังงานเต็ม 100 แล้ว`);
+    }
+
+    // ------------------------------------------------------------------------
+    // 7. ANALOG VIRTUAL JOYSTICK (LEFT) + KEYBOARD + TAP-TO-WALK
+    // ------------------------------------------------------------------------
+    const joystickZone = document.getElementById('joystick-zone');
+    const joystickBase = document.getElementById('joystick-base');
+    const joystickKnob = document.getElementById('joystick-knob');
+    const joystickLabel = document.getElementById('joystick-label');
+
+    const joyState = {
+        active: false,
+        pointerId: null,
+        centerX: 0,
+        centerY: 0,
+        maxRadius: 38,
+        deadzone: 0.14,
+        vecX: 0,
+        vecY: 0
+    };
+
+    function resetJoystickVisual() {
+        joyState.active = false;
+        joyState.pointerId = null;
+        joyState.vecX = 0;
+        joyState.vecY = 0;
+        joystickKnob.style.transform = 'translate3d(0px, 0px, 0)';
+        joystickBase.classList.remove('active');
+        joystickLabel.textContent = 'ลากจอยสติกเพื่อเดิน';
+    }
+
+    function updateJoystickFromClient(clientX, clientY) {
+        const dx = clientX - joyState.centerX;
+        const dy = clientY - joyState.centerY;
+        const dist = Math.hypot(dx, dy);
+        const clampedDist = Math.min(dist, joyState.maxRadius);
+        const angle = Math.atan2(dy, dx);
+
+        const knobX = Math.cos(angle) * clampedDist;
+        const knobY = Math.sin(angle) * clampedDist;
+        joystickKnob.style.transform = `translate3d(${knobX.toFixed(1)}px, ${knobY.toFixed(1)}px, 0)`;
+
+        const normDist = dist / joyState.maxRadius;
+        if (normDist < joyState.deadzone) {
+            joyState.vecX = 0;
+            joyState.vecY = 0;
+        } else {
+            // Remap magnitude after deadzone for smooth control
+            const scaled = Math.min(1, (normDist - joyState.deadzone) / (1 - joyState.deadzone));
+            joyState.vecX = Math.cos(angle) * scaled;
+            joyState.vecY = Math.sin(angle) * scaled;
+            tapTarget = null; // Manual joystick overrides tap-to-walk
+        }
+    }
+
+    joystickZone.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        sfx.ensureCtx();
+        joystickZone.setPointerCapture(e.pointerId);
+        const rect = joystickBase.getBoundingClientRect();
+        joyState.active = true;
+        joyState.pointerId = e.pointerId;
+        joyState.centerX = rect.left + rect.width / 2;
+        joyState.centerY = rect.top + rect.height / 2;
+        joystickBase.classList.add('active');
+        joystickLabel.textContent = 'กำลังบังคับทิศทาง';
+        updateJoystickFromClient(e.clientX, e.clientY);
+    });
+
+    joystickZone.addEventListener('pointermove', (e) => {
+        if (!joyState.active || e.pointerId !== joyState.pointerId) return;
+        e.preventDefault();
+        updateJoystickFromClient(e.clientX, e.clientY);
+    });
+
+    const endJoystick = (e) => {
+        if (joyState.active && (!e || e.pointerId === joyState.pointerId)) {
+            resetJoystickVisual();
+        }
+    };
+    joystickZone.addEventListener('pointerup', endJoystick);
+    joystickZone.addEventListener('pointercancel', endJoystick);
+
+    // Action button press feedback
+    interactBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        interactBtn.classList.add('pressed');
+        triggerContextualAction();
+    });
+    const releaseInteract = () => interactBtn.classList.remove('pressed');
+    interactBtn.addEventListener('pointerup', releaseInteract);
+    interactBtn.addEventListener('pointercancel', releaseInteract);
+    interactBtn.addEventListener('pointerleave', releaseInteract);
+
+    // Optional tap-to-walk / tap-to-interact on world canvas
+    let camOffsetX = 0;
+    let camOffsetY = 0;
+
+    canvas.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        sfx.ensureCtx();
+        if (!dlgBox.classList.contains('hidden')) {
+            closeDialogue();
+            return;
+        }
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const wx = (sx - camOffsetX) / TILE_SIZE;
+        const wy = (sy - camOffsetY) / TILE_SIZE;
+
+        const mapObj = MAPS[state.currentMap];
+        // Check if tapped near an NPC or prop
+        for (const npc of mapObj.npcs) {
+            if (Math.hypot(wx - npc.x, wy - npc.y) < 0.75) {
+                if (Math.hypot(state.player.x - npc.x, state.player.y - npc.y) < 1.65) {
+                    triggerContextualAction({ type: 'npc', data: npc });
+                } else {
+                    tapTarget = { x: npc.x, y: npc.y + 0.65, pendingAction: { type: 'npc', data: npc } };
+                }
+                return;
+            }
+        }
+        for (const prop of mapObj.props) {
+            if (Math.hypot(wx - prop.x, wy - prop.y) < 0.72) {
+                if (Math.hypot(state.player.x - prop.x, state.player.y - prop.y) < 1.65) {
+                    triggerContextualAction({ type: 'prop', data: prop });
+                } else {
+                    tapTarget = { x: prop.x, y: prop.y + 0.65, pendingAction: { type: 'prop', data: prop } };
+                }
+                return;
+            }
+        }
+
+        // Otherwise walk toward tapped ground point
+        tapTarget = { x: wx, y: wy, pendingAction: null };
+    });
+
+    // Keyboard support for desktop testing
+    const keysDown = new Set();
+    window.addEventListener('keydown', (e) => {
+        const k = e.key.toLowerCase();
+        if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', ' '].includes(k)) {
+            e.preventDefault();
+        }
+        keysDown.add(k);
+        if (k === ' ' || k === 'enter') {
+            triggerContextualAction();
+        } else if (k === 'escape') {
+            closeDialogue();
+            closeAllModals();
+        }
+    });
+    window.addEventListener('keyup', (e) => {
+        keysDown.delete(e.key.toLowerCase());
+    });
+
+    // ------------------------------------------------------------------------
+    // 8. MODALS, FARM TOOLS, BAG & SHOP UI
+    // ------------------------------------------------------------------------
+    function closeAllModals() {
+        document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.add('hidden'));
+    }
+
+    document.querySelectorAll('.modal-close').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            document.getElementById(btn.dataset.close).classList.add('hidden');
+        });
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+        backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) backdrop.classList.add('hidden');
+        });
+    });
+
+    // Map Switcher Modal (shows all 4 maps and lets player warp or see route)
+    function openMapModal() {
+        const body = document.getElementById('map-modal-body');
+        const descMap = {
+            farm: 'แปลงปลูกผัก กล่องส่งของขาย และบ้านไร่สำหรับพักผ่อนข้ามวัน',
+            village: 'สะพานข้ามลำธาร ร้านค้าเมล็ดพันธุ์ และชาวบ้านผู้มอบภารกิจ',
+            forest: 'จุดเก็บเห็ดเรืองแสง เบอร์รีป่า ไม้สน และสมุนไพรที่งอกใหม่ทุก 2 วัน',
+            ruins: 'เสารูนโบราณ 2 ต้น และหีบสมบัติล้ำค่าที่รอการไขปริศนา'
+        };
+        body.innerHTML = Object.values(MAPS).map((m) => {
+            const isHere = state.currentMap === m.id;
+            const seen = state.exploredMaps.includes(m.id);
+            const spawn = m.id === 'farm' ? [8.5, 5.5] : m.id === 'village' ? [8.5, 9.5] : m.id === 'forest' ? [8.5, 6.5] : [8.5, 9.5];
+            return `
+                <div class="card-row">
+                    <div class="card-left">
+                        <div class="card-ico">${m.icon}</div>
+                        <div>
+                            <div class="card-title">${m.name} ${isHere ? '<span style="color:#10b981;">• ที่นี่</span>' : seen ? '<span style="color:#3b82f6;">• สำรวจแล้ว</span>' : '<span style="color:#d97706;">• ยังไม่เคยไป</span>'}</div>
+                            <div class="card-sub">${descMap[m.id]}</div>
+                        </div>
+                    </div>
+                    <button class="mini-btn ${isHere ? 'blue' : ''}" data-warp="${m.id}" data-sx="${spawn[0]}" data-sy="${spawn[1]}">
+                        ${isHere ? 'อยู่ที่นี่' : 'เดินทางไป'}
+                    </button>
+                </div>
+            `;
+        }).join('');
+
+        body.querySelectorAll('[data-warp]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const tid = btn.dataset.warp;
+                if (tid === state.currentMap) {
+                    closeAllModals();
+                    return;
+                }
+                closeAllModals();
+                travelToMap(tid, parseFloat(btn.dataset.sx), parseFloat(btn.dataset.sy), `เดินทางสู่ ${MAPS[tid].name}`);
+            });
+        });
+
+        document.getElementById('map-modal').classList.remove('hidden');
+    }
+
+    // Bag & Shop Modal
+    let activeBagTab = 'bag';
+    function openBagModal(tab = activeBagTab) {
+        activeBagTab = tab;
+        document.querySelectorAll('[data-btab]').forEach((t) => {
+            t.classList.toggle('active', t.dataset.btab === tab);
+        });
+        renderBagModalBody();
+        document.getElementById('bag-modal').classList.remove('hidden');
+    }
+
+    document.querySelectorAll('[data-btab]').forEach((t) => {
+        t.addEventListener('click', () => openBagModal(t.dataset.btab));
+    });
+
+    function renderBagModalBody() {
+        const body = document.getElementById('bag-modal-body');
+        if (activeBagTab === 'bag') {
+            const sellBtnHtml = `
+                <div class="card-row" style="background:#fef9c3; border-color:#f59e0b;">
+                    <div>
+                        <div class="card-title">🪙 ขายผลผลิตและของป่าทั้งหมด</div>
+                        <div class="card-sub">แปลงผักผลและของป่าในกระเป๋าเป็นเงิน G ทันที</div>
+                    </div>
+                    <button id="sell-all-btn" class="mini-btn amber">ขายทั้งหมด</button>
+                </div>
+            `;
+
+            const seedCards = Object.values(CROPS).map((c) => {
+                const cnt = state.bag.seeds[c.id] || 0;
+                const sel = state.selectedCrop === c.id;
+                return `
+                    <div class="card-row">
+                        <div class="card-left">
+                            <div class="card-ico">${c.icon}</div>
+                            <div>
+                                <div class="card-title">เมล็ด${c.name} (x${cnt})</div>
+                                <div class="card-sub">โตใน ${c.days} วัน • ขายผลได้ ${c.sellPrice} G</div>
+                            </div>
+                        </div>
+                        <button class="mini-btn ${sel ? 'blue' : ''}" data-pick-seed="${c.id}">
+                            ${sel ? 'เลือกใช้อยู่' : 'เลือกปลูก'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            const harvestCards = Object.values(CROPS).map((c) => {
+                const cnt = state.bag.harvest[c.id] || 0;
+                return `
+                    <div class="card-row">
+                        <div class="card-left">
+                            <div class="card-ico">${c.icon}</div>
+                            <div>
+                                <div class="card-title">ผลผลิต${c.name} (x${cnt})</div>
+                                <div class="card-sub">ราคาขายชิ้นละ ${c.sellPrice} G</div>
+                            </div>
+                        </div>
+                        <button class="mini-btn amber" data-sell-item="harvest:${c.id}" ${cnt <= 0 ? 'disabled' : ''}>ขาย (+${c.sellPrice}G)</button>
+                    </div>
+                `;
+            }).join('');
+
+            const forageCards = Object.values(FORAGE_ITEMS).map((f) => {
+                const cnt = state.bag.forage[f.id] || 0;
+                return `
+                    <div class="card-row">
+                        <div class="card-left">
+                            <div class="card-ico">${f.icon}</div>
+                            <div>
+                                <div class="card-title">${f.name} (x${cnt})</div>
+                                <div class="card-sub">ของป่า/สมบัติ • ราคาขาย ${f.sellPrice} G</div>
+                            </div>
+                        </div>
+                        <button class="mini-btn amber" data-sell-item="forage:${f.id}" ${cnt <= 0 ? 'disabled' : ''}>ขาย (+${f.sellPrice}G)</button>
+                    </div>
+                `;
+            }).join('');
+
+            body.innerHTML = sellBtnHtml + seedCards + harvestCards + forageCards;
+
+            document.getElementById('sell-all-btn')?.addEventListener('click', () => {
+                sellAllSellables();
+                renderBagModalBody();
+            });
+            body.querySelectorAll('[data-pick-seed]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    state.selectedCrop = btn.dataset.pickSeed;
+                    state.farmTool = 'seed';
+                    syncFarmToolButtons();
+                    saveState();
+                    showToast(`เลือกปลูกเมล็ด${CROPS[state.selectedCrop].name}`);
+                    renderBagModalBody();
+                });
+            });
+            body.querySelectorAll('[data-sell-item]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const [cat, key] = btn.dataset.sellItem.split(':');
+                    if ((state.bag[cat][key] || 0) <= 0) return;
+                    state.bag[cat][key] -= 1;
+                    const price = cat === 'harvest' ? CROPS[key].sellPrice : FORAGE_ITEMS[key].sellPrice;
+                    state.gold += price;
+                    sfx.coin();
+                    syncHUD();
+                    saveState();
+                    renderBagModalBody();
+                });
+            });
+        } else if (activeBagTab === 'seeds') {
+            body.innerHTML = Object.values(CROPS).map((c) => {
+                const owned = state.bag.seeds[c.id] || 0;
+                return `
+                    <div class="card-row">
+                        <div class="card-left">
+                            <div class="card-ico">${c.icon}</div>
+                            <div>
+                                <div class="card-title">เมล็ด${c.name} <span style="color:#6b7280;">(มี ${owned})</span></div>
+                                <div class="card-sub">โต ${c.days} วัน • ขายผลผลิต ${c.sellPrice} G</div>
+                            </div>
+                        </div>
+                        <button class="mini-btn" data-buy-seed="${c.id}" ${state.gold < c.seedPrice ? 'disabled' : ''}>ซื้อ ${c.seedPrice} G</button>
+                    </div>
+                `;
+            }).join('');
+
+            body.querySelectorAll('[data-buy-seed]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const c = CROPS[btn.dataset.buySeed];
+                    if (state.gold < c.seedPrice) return;
+                    state.gold -= c.seedPrice;
+                    state.bag.seeds[c.id] = (state.bag.seeds[c.id] || 0) + 1;
+                    state.selectedCrop = c.id;
+                    sfx.coin();
+                    syncHUD();
+                    saveState();
+                    renderBagModalBody();
+                });
+            });
+        } else {
+            body.innerHTML = Object.values(CONSUMABLES).map((item) => {
+                const owned = state.bag.consumables[item.id] || 0;
+                return `
+                    <div class="card-row">
+                        <div class="card-left">
+                            <div class="card-ico">${item.icon}</div>
+                            <div>
+                                <div class="card-title">${item.name} (มี ${owned})</div>
+                                <div class="card-sub">${item.desc}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button class="mini-btn blue" data-use-item="${item.id}" ${owned <= 0 ? 'disabled' : ''}>กิน</button>
+                            <button class="mini-btn" data-buy-item="${item.id}" ${state.gold < item.price ? 'disabled' : ''}>ซื้อ ${item.price}G</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            body.querySelectorAll('[data-buy-item]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const item = CONSUMABLES[btn.dataset.buyItem];
+                    if (state.gold < item.price) return;
+                    state.gold -= item.price;
+                    state.bag.consumables[item.id] = (state.bag.consumables[item.id] || 0) + 1;
+                    sfx.coin();
+                    syncHUD();
+                    saveState();
+                    renderBagModalBody();
+                });
+            });
+            body.querySelectorAll('[data-use-item]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const item = CONSUMABLES[btn.dataset.useItem];
+                    if ((state.bag.consumables[item.id] || 0) <= 0) return;
+                    state.bag.consumables[item.id] -= 1;
+                    state.stamina = Math.min(state.maxStamina, state.stamina + item.stamina);
+                    sfx.pickup();
+                    showToast(`กิน${item.name} ฟื้นฟูพลังงาน +${item.stamina}`);
+                    syncHUD();
+                    saveState();
+                    renderBagModalBody();
+                });
+            });
+        }
+    }
+
+    // Quests Modal
+    function openQuestModal() {
+        const body = document.getElementById('quest-modal-body');
+        const questCards = QUESTS.map((q) => {
+            const done = state.completedQuests.includes(q.id);
+            const have = (state.bag.harvest[q.itemKey] || 0) + (state.bag.forage[q.itemKey] || 0);
+            return `
+                <div class="card-row">
+                    <div class="card-left">
+                        <div class="card-ico">${q.itemIcon}</div>
+                        <div>
+                            <div class="card-title">${q.title} <span style="color:#b45309;">(${q.npcName})</span></div>
+                            <div class="card-sub">${q.desc}</div>
+                            <div class="card-sub" style="margin-top:3px; font-weight:700; color:${done ? '#059669' : '#374151'};">
+                                ${done ? '✓ สำเร็จแล้ว' : `ความคืบหน้า: ${Math.min(have, q.needCount)}/${q.needCount} • รางวัล ${q.rewardGold} G + ❤️`}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        const ruinCard = `
+            <div class="card-row">
+                <div class="card-left">
+                    <div class="card-ico">🏛️</div>
+                    <div>
+                        <div class="card-title">ปริศนาซากวิหารโบราณ</div>
+                        <div class="card-sub">เสารูนส่องแสง: ${state.pillarsLit.filter(Boolean).length}/2 • หีบสมบัติ: ${state.chestOpened ? 'เปิดแล้ว' : 'ยังไม่เปิด'}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        body.innerHTML = questCards + ruinCard;
+        document.getElementById('quest-modal').classList.remove('hidden');
+    }
+
+    // Farm tool strip buttons
+    function syncFarmToolButtons() {
+        document.querySelectorAll('.ftool-btn').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.ftool === state.farmTool);
+        });
+    }
+
+    document.querySelectorAll('.ftool-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            state.farmTool = btn.dataset.ftool;
+            syncFarmToolButtons();
+            saveState();
+            const labels = { hoe: 'จอบพรวนดิน', seed: `ปลูกเมล็ด${CROPS[state.selectedCrop].name}`, water: 'บัวรดน้ำ', harvest: 'เก็บเกี่ยว' };
+            showToast(`เลือกเครื่องมือ: ${labels[state.farmTool]}`);
+        });
+    });
+
+    // Top & quick triggers
+    document.getElementById('map-switcher-btn').addEventListener('click', openMapModal);
+    document.getElementById('quick-map-btn').addEventListener('click', openMapModal);
+    document.getElementById('quick-shop-btn').addEventListener('click', () => openBagModal('seeds'));
+    document.getElementById('bag-quick-btn').addEventListener('click', () => openBagModal('bag'));
+    document.getElementById('quest-hud-btn').addEventListener('click', openQuestModal);
+    document.getElementById('guide-hud-btn').addEventListener('click', () => {
+        document.getElementById('guide-modal').classList.remove('hidden');
+    });
+    soundBtn.addEventListener('click', () => {
+        sfx.toggleMute();
+        syncHUD();
+    });
+    document.getElementById('reset-progress-btn').addEventListener('click', () => {
+        localStorage.removeItem(SAVE_KEY);
+        state = createDefaultState();
+        saveState();
+        syncHUD();
+        syncFarmToolButtons();
+        closeAllModals();
+        showToast('รีเซตข้อมูลเกมใหม่เรียบร้อยแล้ว');
+    });
+
+    // ------------------------------------------------------------------------
+    // 9. CANVAS RESIZE, UPDATE LOOP & 2D TOP-DOWN RENDERER
+    // ------------------------------------------------------------------------
+    let viewWidth = 360;
+    let viewHeight = 420;
+    let dpr = 1;
+
+    function resizeCanvas() {
+        const rect = viewport.getBoundingClientRect();
+        viewWidth = Math.max(240, rect.width);
+        viewHeight = Math.max(200, rect.height);
+        dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.round(viewWidth * dpr);
+        canvas.height = Math.round(viewHeight * dpr);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    let lastTime = performance.now();
+    let stepSoundTimer = 0;
+
+    function getMovementInput() {
+        // 1. Analog joystick vector (smooth 360°)
+        let ix = joyState.vecX;
+        let iy = joyState.vecY;
+
+        // 2. Keyboard fallback
+        let kx = 0;
+        let ky = 0;
+        if (keysDown.has('arrowleft') || keysDown.has('a')) kx -= 1;
+        if (keysDown.has('arrowright') || keysDown.has('d')) kx += 1;
+        if (keysDown.has('arrowup') || keysDown.has('w')) ky -= 1;
+        if (keysDown.has('arrowdown') || keysDown.has('s')) ky += 1;
+        if (kx !== 0 || ky !== 0) {
+            const len = Math.hypot(kx, ky);
+            ix = kx / len;
+            iy = ky / len;
+            tapTarget = null;
+        }
+
+        // 3. Tap-to-walk target
+        if (ix === 0 && iy === 0 && tapTarget && !isTransitioning && dlgBox.classList.contains('hidden')) {
+            const dx = tapTarget.x - state.player.x;
+            const dy = tapTarget.y - state.player.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 0.22) {
+                const pending = tapTarget.pendingAction;
+                tapTarget = null;
+                if (pending) triggerContextualAction(pending);
+            } else {
+                ix = dx / dist;
+                iy = dy / dist;
+            }
+        }
+
+        const mag = Math.min(1, Math.hypot(ix, iy));
+        return { ix, iy, mag };
+    }
+
+    function updateGame(dt) {
+        if (isTransitioning) return;
+
+        const mapObj = MAPS[state.currentMap];
+        const { ix, iy, mag } = getMovementInput();
+        const speed = 4.6; // tiles per second
+
+        if (mag > 0.01 && dlgBox.classList.contains('hidden')) {
+            const moveX = ix * speed * dt;
+            const moveY = iy * speed * dt;
+
+            // Update facing direction
+            if (Math.abs(ix) > Math.abs(iy)) {
+                state.player.facing = ix < 0 ? 'left' : 'right';
+            } else {
+                state.player.facing = iy < 0 ? 'up' : 'down';
+            }
+
+            let moved = false;
+            if (canMoveTo(mapObj, state.player.x + moveX, state.player.y)) {
+                state.player.x += moveX;
+                moved = true;
+            }
+            if (canMoveTo(mapObj, state.player.x, state.player.y + moveY)) {
+                state.player.y += moveY;
+                moved = true;
+            }
+
+            if (moved) {
+                state.player.walkCycle += dt * 11 * mag;
+                stepSoundTimer -= dt * mag;
+                if (stepSoundTimer <= 0) {
+                    stepSoundTimer = 0.28;
+                    const tCol = Math.floor(state.player.x);
+                    const tRow = Math.floor(state.player.y);
+                    const tileType = mapObj.grid[tRow]?.[tCol];
+                    const surf = tileType === 4 ? 'wood' : tileType === 6 ? 'stone' : 'grass';
+                    sfx.step(surf);
+                }
+                checkPortalUnderPlayer(mapObj);
+            } else {
+                tapTarget = null;
+            }
+        } else {
+            state.player.walkCycle = 0;
+        }
+
+        updateContextHint();
+    }
+
+    function drawTile(mapObj, col, row, px, py) {
+        const t = mapObj.grid[row][col];
+        const theme = mapObj.theme;
+
+        // Base ground by map theme
+        if (theme === 'farm') {
+            ctx.fillStyle = (col + row) % 2 === 0 ? '#68b658' : '#5ea84f';
+        } else if (theme === 'village') {
+            ctx.fillStyle = (col + row) % 2 === 0 ? '#74c062' : '#69b358';
+        } else if (theme === 'forest') {
+            ctx.fillStyle = (col + row) % 2 === 0 ? '#3f8349' : '#377540';
+        } else {
+            // ruins
+            ctx.fillStyle = (col + row) % 2 === 0 ? '#4a5568' : '#404a5c';
+        }
+        ctx.fillRect(px, py, TILE_SIZE + 0.5, TILE_SIZE + 0.5);
+
+        // Dirt path
+        if (t === 2) {
+            ctx.fillStyle = theme === 'ruins' ? '#94a3b8' : '#e6be8a';
+            ctx.fillRect(px, py, TILE_SIZE + 0.5, TILE_SIZE + 0.5);
+            ctx.fillStyle = 'rgba(0,0,0,0.06)';
+            ctx.fillRect(px + 6, py + 8, 6, 4);
+            ctx.fillRect(px + 26, py + 26, 7, 4);
+        }
+
+        // River water
+        if (t === 3) {
+            const wave = Math.sin(performance.now() * 0.004 + col + row) * 2;
+            ctx.fillStyle = '#2b95d6';
+            ctx.fillRect(px, py, TILE_SIZE + 0.5, TILE_SIZE + 0.5);
+            ctx.strokeStyle = 'rgba(224, 247, 255, 0.55)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(px + 6, py + 16 + wave);
+            ctx.lineTo(px + 22, py + 16 + wave);
+            ctx.moveTo(px + 18, py + 31 - wave);
+            ctx.lineTo(px + 36, py + 31 - wave);
+            ctx.stroke();
+        }
+
+        // Wooden bridge
+        if (t === 4) {
+            ctx.fillStyle = '#8d5524';
+            ctx.fillRect(px, py, TILE_SIZE + 0.5, TILE_SIZE + 0.5);
+            ctx.fillStyle = '#6b3e17';
+            for (let s = 4; s < TILE_SIZE; s += 11) {
+                ctx.fillRect(px, py + s, TILE_SIZE, 2);
+            }
+        }
+
+        // Tillable farm plot
+        if (t === 5) {
+            const plot = state.plots[`${col},${row}`];
+            ctx.fillStyle = plot?.tilled ? (plot.watered ? '#5c3416' : '#8d5524') : '#5ea84f';
+            ctx.fillRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+            ctx.strokeStyle = plot?.tilled ? '#3b1f0b' : 'rgba(255,255,255,0.28)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+
+            if (plot?.crop) {
+                const crop = CROPS[plot.crop.id];
+                const ready = plot.crop.stage >= crop.days;
+                ctx.font = ready ? '24px serif' : '18px serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const bob = ready ? Math.sin(performance.now() * 0.007 + col) * 2.5 : 0;
+                ctx.fillText(ready ? crop.icon : plot.crop.stage === 0 ? '🌱' : '🌿', px + TILE_SIZE / 2, py + TILE_SIZE / 2 + bob);
+            }
+        }
+
+        // Ruin stone tiles
+        if (t === 6) {
+            ctx.strokeStyle = 'rgba(203, 213, 225, 0.22)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(px + 1, py + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+        }
+
+        // Solid trees / rocks / walls
+        if (t === 1) {
+            ctx.font = '28px serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const treeOrRock = theme === 'ruins' ? '🧱' : (col + row) % 5 === 0 ? '🪨' : '🌳';
+            ctx.fillText(treeOrRock, px + TILE_SIZE / 2, py + TILE_SIZE / 2);
+        }
+    }
+
+    function drawCharacter(x, y, facing, walkCycle, emoji, label, isPlayer = false) {
+        const px = x * TILE_SIZE;
+        const py = y * TILE_SIZE;
+        const bob = walkCycle > 0 ? Math.abs(Math.sin(walkCycle)) * 4.5 : 0;
+
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+        ctx.beginPath();
+        ctx.ellipse(px, py + 12, 13, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Character body/icon
+        ctx.save();
+        ctx.translate(px, py - bob);
+        if (facing === 'left') {
+            ctx.scale(-1, 1);
+        }
+        ctx.font = isPlayer ? '30px serif' : '28px serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(emoji, 0, 0);
+        ctx.restore();
+
+        // Name tag
+        if (label) {
+            ctx.font = '600 11px Prompt, sans-serif';
+            ctx.textAlign = 'center';
+            const w = ctx.measureText(label).width + 10;
+            ctx.fillStyle = 'rgba(20, 12, 6, 0.72)';
+            ctx.beginPath();
+            ctx.roundRect(px - w / 2, py - 27 - bob, w, 16, 7);
+            ctx.fill();
+            ctx.fillStyle = isPlayer ? '#fde047' : '#fffbeb';
+            ctx.fillText(label, px, py - 19 - bob);
+        }
+    }
+
+    function renderGame() {
+        const mapObj = MAPS[state.currentMap];
+        const worldW = mapObj.cols * TILE_SIZE;
+        const worldH = mapObj.rows * TILE_SIZE;
+
+        // Smooth camera centered on player, clamped to map bounds when possible
+        let targetCamX = viewWidth / 2 - state.player.x * TILE_SIZE;
+        let targetCamY = viewHeight / 2 - state.player.y * TILE_SIZE;
+
+        if (worldW <= viewWidth) {
+            targetCamX = (viewWidth - worldW) / 2;
+        } else {
+            targetCamX = Math.min(0, Math.max(viewWidth - worldW, targetCamX));
+        }
+
+        if (worldH <= viewHeight) {
+            targetCamY = (viewHeight - worldH) / 2;
+        } else {
+            targetCamY = Math.min(0, Math.max(viewHeight - worldH, targetCamY));
+        }
+
+        camOffsetX = targetCamX;
+        camOffsetY = targetCamY;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.fillStyle = '#141e15';
+        ctx.fillRect(0, 0, viewWidth, viewHeight);
+        ctx.translate(camOffsetX, camOffsetY);
+
+        // 1. Draw tiles
+        for (let r = 0; r < mapObj.rows; r++) {
+            for (let c = 0; c < mapObj.cols; c++) {
+                drawTile(mapObj, c, r, c * TILE_SIZE, r * TILE_SIZE);
+            }
+        }
+
+        // 2. Draw exit portals with glowing edge indicator
+        const pulse = 0.55 + Math.sin(performance.now() * 0.006) * 0.25;
+        for (const portal of mapObj.portals) {
+            ctx.fillStyle = `rgba(250, 204, 21, ${pulse * 0.45})`;
+            ctx.fillRect(portal.tx * TILE_SIZE, portal.ty * TILE_SIZE, portal.tw * TILE_SIZE, portal.th * TILE_SIZE);
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(portal.tx * TILE_SIZE + 1, portal.ty * TILE_SIZE + 1, portal.tw * TILE_SIZE - 2, portal.th * TILE_SIZE - 2);
+        }
+
+        // 3. Draw available forage spots in current map
+        for (const spot of FORAGE_SPOTS) {
+            if (spot.map !== state.currentMap) continue;
+            const respawnDay = state.forageCooldowns[spot.id] || 0;
+            if (state.day < respawnDay) continue;
+            const item = FORAGE_ITEMS[spot.item];
+            const fx = spot.x * TILE_SIZE;
+            const fy = spot.y * TILE_SIZE;
+            const floatY = Math.sin(performance.now() * 0.005 + spot.x) * 2.5;
+            ctx.fillStyle = 'rgba(254, 240, 138, 0.32)';
+            ctx.beginPath();
+            ctx.arc(fx, fy + 6, 13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = '22px serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(item.icon, fx, fy + floatY);
+        }
+
+        // 4. Tap-to-walk destination marker
+        if (tapTarget) {
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(tapTarget.x * TILE_SIZE, tapTarget.y * TILE_SIZE, 10 + Math.sin(performance.now() * 0.01) * 3, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        // 5. Depth-sort props, NPCs, and player along Y axis
+        const drawables = [];
+
+        for (const prop of mapObj.props) {
+            drawables.push({
+                y: prop.y,
+                draw: () => {
+                    const px = prop.x * TILE_SIZE;
+                    const py = prop.y * TILE_SIZE;
+                    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+                    ctx.beginPath();
+                    ctx.ellipse(px, py + 12, 14, 6, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.font = prop.kind === 'bed' || prop.kind === 'shop' ? '34px serif' : '28px serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(prop.icon, px, py);
+
+                    // Lit indicator for ruin pillars
+                    if (prop.kind === 'pillar' && state.pillarsLit[prop.pillarIndex]) {
+                        ctx.strokeStyle = '#38bdf8';
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.arc(px, py, 19, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                }
+            });
+        }
+
+        for (const npc of mapObj.npcs) {
+            drawables.push({
+                y: npc.y,
+                draw: () => drawCharacter(npc.x, npc.y, 'down', 0, npc.icon, npc.name, false)
+            });
+        }
+
+        drawables.push({
+            y: state.player.y,
+            draw: () => drawCharacter(state.player.x, state.player.y, state.player.facing, state.player.walkCycle, '🧑', 'คุณ', true)
+        });
+
+        drawables.sort((a, b) => a.y - b.y);
+        drawables.forEach((d) => d.draw());
+
+        ctx.restore();
+    }
+
+    function gameLoop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        updateGame(dt);
+        renderGame();
+        requestAnimationFrame(gameLoop);
+    }
+
+    // Initialize UI & start loop
+    syncHUD();
+    syncFarmToolButtons();
+    saveState();
+    requestAnimationFrame(gameLoop);
+})();
+</script>
+</body>
+</html>
