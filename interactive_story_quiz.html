@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <!-- ตั้งค่า Viewport สำหรับ iPhone รองรับ Notch / Dynamic Island และป้องกันการซูม -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <!-- ตั้งค่าให้เพิ่มลงหน้าจอโฮม iOS (Add to Home Screen) ได้เหมือนแอปจริง -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="หอคอยกาลเวลา">
+    <title>หอคอยแห่งกาลเวลา - เกมเนื้อเรื่องไขปริศนา</title>
+
+    <!-- ฟอนต์ภาษาไทยอ่านง่าย สวยงาม -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           1. RESET & IPHONE / SAFARI OPTIMIZATION
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-dark: #090b16;
+            --card-bg: rgba(18, 22, 42, 0.78);
+            --card-border: rgba(255, 255, 255, 0.14);
+            --gold: #f6c96b;
+            --gold-glow: rgba(246, 201, 107, 0.35);
+            --cyan: #5ce1e6;
+            --purple: #9d4edd;
+            --danger: #ff5964;
+            --success: #38b000;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: var(--bg-dark);
+            font-family: 'Prompt', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-main);
+            touch-action: manipulation;
+            overscroll-behavior: none;
+        }
+
+        /* ==========================================================================
+           2. MAIN APP LAYOUT & SAFE AREAS
+           ========================================================================== */
+        #app {
+            position: relative;
+            width: 100%;
+            max-width: 540px; /* จัดกึ่งกลางสวยงามหากเปิดบน iPad หรือคอมพิวเตอร์ */
+            height: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            background: radial-gradient(circle at 50% 0%, #1d1b38 0%, #090b16 75%);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+            overflow: hidden;
+        }
+
+        /* แถบสถานะด้านบน (HUD) */
+        #top-hud {
+            padding-top: max(14px, env(safe-area-inset-top));
+            padding-left: max(16px, env(safe-area-inset-left));
+            padding-right: max(16px, env(safe-area-inset-right));
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 20;
+            background: linear-gradient(180deg, rgba(9, 11, 22, 0.9) 0%, rgba(9, 11, 22, 0) 100%);
+        }
+
+        .hud-pill {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .hearts-container {
+            display: flex;
+            gap: 4px;
+        }
+
+        .heart-icon {
+            width: 18px;
+            height: 18px;
+            color: var(--danger);
+            filter: drop-shadow(0 0 6px rgba(255, 89, 100, 0.6));
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+        }
+
+        .heart-icon.lost {
+            color: #334155;
+            filter: none;
+            transform: scale(0.8);
+            opacity: 0.45;
+        }
+
+        .wisdom-badge {
+            color: var(--cyan);
+            font-weight: 600;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.2s ease;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.9);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ==========================================================================
+           3. SCENE ILLUSTRATION VIEWPORT (กรอบภาพประกอบ SVG เคลื่อนไหว)
+           ========================================================================== */
+        #scene-stage {
+            position: relative;
+            width: calc(100% - 32px);
+            height: 33dvh;
+            min-height: 200px;
+            max-height: 290px;
+            margin: 4px auto 12px auto;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid rgba(246, 201, 107, 0.28);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 0 30px rgba(0, 0, 0, 0.4);
+            background: #0d1224;
+            flex-shrink: 0;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        #scene-stage svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .chapter-tag {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(9, 11, 22, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(246, 201, 107, 0.35);
+            color: var(--gold);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 14px;
+            letter-spacing: 0.5px;
+            z-index: 5;
+        }
+
+        /* แอนิเมชันสำหรับองค์ประกอบในภาพ SVG */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.65; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes sway {
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(2deg); }
+        }
+
+        .anim-float { animation: floatSlow 3.5s ease-in-out infinite; }
+        .anim-pulse { animation: pulseGlow 2.8s ease-in-out infinite; transform-origin: center; }
+        .anim-spin { animation: spinSlow 24s linear infinite; transform-origin: center; }
+        .anim-sway { animation: sway 4.5s ease-in-out infinite; transform-origin: bottom center; }
+
+        /* ==========================================================================
+           4. DIALOGUE & CHOICES CONTAINER (กล่องเนื้อเรื่องและตัวเลือกคำตอบ)
+           ========================================================================== */
+        #story-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 0 16px;
+            padding-bottom: max(18px, env(safe-area-inset-bottom));
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            gap: 12px;
+        }
+
+        /* กล่องข้อความเนื้อเรื่อง */
+        #dialogue-box {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 22px;
+            padding: 16px 18px;
+            position: relative;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+
+        #dialogue-box:active {
+            border-color: rgba(246, 201, 107, 0.45);
+        }
+
+        #speaker-name {
+            display: inline-block;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        #dialogue-text {
+            font-size: 0.98rem;
+            line-height: 1.65;
+            color: #f1f5f9;
+            font-weight: 400;
+            min-height: 68px;
+        }
+
+        .tap-continue-hint {
+            position: absolute;
+            bottom: 8px;
+            right: 14px;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            opacity: 0.8;
+            animation: pulseGlow 1.5s infinite;
+        }
+
+        /* แถบแจ้งเตือนผลลัพธ์ (Feedback Banner) */
+        #feedback-toast {
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 0.86rem;
+            font-weight: 500;
+            text-align: center;
+            display: none;
+            animation: fadeInUp 0.25s ease;
+        }
+
+        #feedback-toast.correct {
+            display: block;
+            background: rgba(56, 176, 0, 0.18);
+            border: 1px solid rgba(56, 176, 0, 0.5);
+            color: #80ed99;
+        }
+
+        #feedback-toast.wrong {
+            display: block;
+            background: rgba(255, 89, 100, 0.18);
+            border: 1px solid rgba(255, 89, 100, 0.5);
+            color: #ffccd5;
+        }
+
+        #feedback-toast.neutral {
+            display: block;
+            background: rgba(92, 225, 230, 0.15);
+            border: 1px solid rgba(92, 225, 230, 0.4);
+            color: #caf0f8;
+        }
+
+        /* รายการปุ่มตัวเลือก (เหมาะกับนิ้วโป้ง) */
+        #choices-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .choice-btn {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(30, 36, 68, 0.9) 0%, rgba(20, 24, 48, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 18px;
+            padding: 14px 16px;
+            color: #ffffff;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.94rem;
+            font-weight: 500;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+            transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+            opacity: 0;
+            animation: fadeInUp 0.3s ease forwards;
+        }
+
+        .choice-btn:nth-child(1) { animation-delay: 0.05s; }
+        .choice-btn:nth-child(2) { animation-delay: 0.12s; }
+        .choice-btn:nth-child(3) { animation-delay: 0.19s; }
+
+        .choice-btn:active {
+            transform: scale(0.97);
+            border-color: var(--gold);
+            background: rgba(246, 201, 107, 0.16);
+        }
+
+        .choice-btn.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .choice-btn.chosen-correct {
+            border-color: #38b000;
+            background: rgba(56, 176, 0, 0.25);
+        }
+
+        .choice-btn.chosen-wrong {
+            border-color: #ff5964;
+            background: rgba(255, 89, 100, 0.25);
+        }
+
+        .choice-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(246, 201, 107, 0.15);
+            border: 1px solid rgba(246, 201, 107, 0.4);
+            color: var(--gold);
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        /* ==========================================================================
+           5. OVERLAY SCREENS (หน้าเริ่มเกม / หน้าฉากจบ / คลังฉากจบ)
+           ========================================================================== */
+        .overlay-screen {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 25%, #231942 0%, #090b16 85%);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            padding-top: max(24px, env(safe-area-inset-top));
+            padding-bottom: max(28px, env(safe-area-inset-bottom));
+            text-align: center;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        .overlay-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .hero-emblem {
+            width: 130px;
+            height: 130px;
+            margin-bottom: 18px;
+            filter: drop-shadow(0 0 25px rgba(246, 201, 107, 0.35));
+        }
+
+        .game-title {
+            font-size: 2.1rem;
+            font-weight: 700;
+            line-height: 1.2;
+            background: linear-gradient(135deg, #fff3b0 0%, #f6c96b 50%, #e09f3e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .game-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            max-width: 320px;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .primary-btn {
+            width: 100%;
+            max-width: 290px;
+            padding: 16px 28px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(135deg, #f6c96b 0%, #e09f3e 100%);
+            color: #14110f;
+            font-family: 'Prompt', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 28px var(--gold-glow);
+            transition: transform 0.15s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .primary-btn:active {
+            transform: scale(0.95);
+        }
+
+        .secondary-btn {
+            width: 100%;
+            max-width: 290px;
+            padding: 13px 24px;
+            margin-top: 12px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.2s ease;
+        }
+
+        .secondary-btn:active {
+            transform: scale(0.96);
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        /* การ์ดฉากจบ */
+        .ending-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(246, 201, 107, 0.35);
+            border-radius: 26px;
+            padding: 22px 20px;
+            width: 100%;
+            max-width: 360px;
+            margin-bottom: 24px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .ending-badge {
+            display: inline-block;
+            background: rgba(246, 201, 107, 0.18);
+            color: var(--gold);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .ending-title {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .ending-desc {
+            font-size: 0.92rem;
+            color: #cbd5e1;
+            line-height: 1.65;
+            margin-bottom: 16px;
+        }
+
+        .ending-stats {
+            display: flex;
+            justify-content: space-around;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+        }
+
+        /* คลังสะสมฉากจบ (Modal) */
+        .collection-list {
+            width: 100%;
+            max-width: 360px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 16px 0 24px 0;
+            max-height: 55dvh;
+            overflow-y: auto;
+        }
+
+        .collection-item {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 12px 16px;
+            text-align: left;
+        }
+
+        .collection-item.unlocked {
+            border-color: rgba(246, 201, 107, 0.45);
+            background: rgba(246, 201, 107, 0.08);
+        }
+
+        .collection-item-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--gold);
+            margin-bottom: 4px;
+        }
+
+        .collection-item.locked .collection-item-title {
+            color: var(--text-muted);
+        }
+
+        .collection-item-desc {
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            line-height: 1.45;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .shake-anim {
+            animation: shake 0.35s ease;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- แถบสถานะด้านบน -->
+    <header id="top-hud">
+        <!-- พลังใจ (หัวใจ 3 ดวง) -->
+        <div class="hud-pill" aria-label="พลังใจ">
+            <div class="hearts-container" id="hearts-display">
+                <svg class="heart-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <svg class="heart-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <svg class="heart-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </div>
+        </div>
+
+        <!-- คะแนนปัญญา (Wisdom) -->
+        <div class="hud-pill wisdom-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L14.8 8.5L22 9.2L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.2L9.2 8.5L12 2Z"/>
+            </svg>
+            <span>ปัญญา: <strong id="wisdom-score">0</strong></span>
+        </div>
+
+        <!-- ปุ่มเปิด/ปิดเสียง -->
+        <button id="sound-toggle-btn" class="icon-btn" aria-label="เปิดหรือปิดเสียง">
+            <svg id="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+        </button>
+    </header>
+
+    <!-- กรอบภาพประกอบฉากแบบ SVG เคลื่อนไหว -->
+    <section id="scene-stage">
+        <div id="chapter-badge" class="chapter-tag">บทนำ</div>
+        <div id="svg-canvas" style="width:100%; height:100%;"></div>
+    </section>
+
+    <!-- กล่องบทสนทนาและตัวเลือกคำตอบ -->
+    <main id="story-container">
+        <div id="dialogue-box" role="button" tabindex="0" aria-label="แตะเพื่อแสดงข้อความทั้งหมด">
+            <div id="speaker-name">ผู้เล่าเรื่อง</div>
+            <p id="dialogue-text"></p>
+            <span id="tap-hint" class="tap-continue-hint">แตะเพื่อเร่งข้อความ ▸</span>
+        </div>
+
+        <div id="feedback-toast"></div>
+
+        <div id="choices-list"></div>
+    </main>
+
+    <!-- ======================================================================
+         หน้าจอเริ่มต้น (START SCREEN)
+         ====================================================================== -->
+    <div id="start-screen" class="overlay-screen">
+        <!-- ตราสัญลักษณ์นาฬิกาทรายแห่งกาลเวลา SVG -->
+        <svg class="hero-emblem anim-float" viewBox="0 0 160 160">
+            <defs>
+                <radialGradient id="heroGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#f6c96b" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#f6c96b" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fff3b0"/>
+                    <stop offset="50%" stop-color="#f6c96b"/>
+                    <stop offset="100%" stop-color="#b58324"/>
+                </linearGradient>
+            </defs>
+            <circle cx="80" cy="80" r="72" fill="url(#heroGlow)"/>
+            <circle cx="80" cy="80" r="58" fill="none" stroke="url(#goldGrad)" stroke-width="2" stroke-dasharray="6 4" class="anim-spin"/>
+            <circle cx="80" cy="80" r="48" fill="none" stroke="#5ce1e6" stroke-width="1" stroke-opacity="0.5"/>
+            <!-- นาฬิกาทราย -->
+            <path d="M56 44 H104 M56 116 H104" stroke="url(#goldGrad)" stroke-width="5" stroke-linecap="round"/>
+            <path d="M62 46 C62 68 80 74 80 80 C80 86 62 92 62 114 H98 C98 92 80 86 80 80 C80 74 98 68 98 46 Z" fill="rgba(92,225,230,0.15)" stroke="url(#goldGrad)" stroke-width="3"/>
+            <path d="M68 54 H92 L80 73 Z" fill="#f6c96b" opacity="0.85"/>
+            <path d="M66 112 H94 L80 96 Z" fill="#5ce1e6" opacity="0.85"/>
+            <line x1="80" y1="76" x2="80" y2="98" stroke="#fff3b0" stroke-width="2" stroke-dasharray="2 2"/>
+        </svg>
+
+        <h1 class="game-title">หอคอยแห่งกาลเวลา</h1>
+        <p class="game-subtitle">ก้าวเข้าสู่หอคอยลึกลับ ไขปริศนาแห่งปัญญา และกำหนดโชคชะตาของตัวคุณเองผ่านเรื่องราวสุดแฟนตาซี</p>
+
+        <button id="start-game-btn" class="primary-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            เริ่มต้นการเดินทาง
+        </button>
+
+        <button id="open-collection-btn" class="secondary-btn">
+            สมุดบันทึกฉากจบ (<span id="unlocked-count">0</span>/4)
+        </button>
+    </div>
+
+    <!-- ======================================================================
+         หน้าจอฉากจบ (ENDING SCREEN)
+         ====================================================================== -->
+    <div id="ending-screen" class="overlay-screen hidden">
+        <div id="ending-art" style="width: 140px; height: 140px; margin-bottom: 14px;"></div>
+
+        <div class="ending-card">
+            <div id="ending-badge" class="ending-badge">ฉากจบที่ 1/4</div>
+            <h2 id="ending-title" class="ending-title">ชื่อฉากจบ</h2>
+            <p id="ending-desc" class="ending-desc">คำอธิบายฉากจบ...</p>
+            <div class="ending-stats">
+                <div>พลังใจคงเหลือ: <strong id="end-hearts" style="color: var(--danger);">3</strong></div>
+                <div>คะแนนปัญญา: <strong id="end-wisdom" style="color: var(--cyan);">0</strong></div>
+            </div>
+        </div>
+
+        <button id="replay-btn" class="primary-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            ออกเดินทางอีกครั้ง
+        </button>
+
+        <button id="end-collection-btn" class="secondary-btn">
+            ดูสมุดบันทึกฉากจบ
+        </button>
+    </div>
+
+    <!-- ======================================================================
+         หน้าจอคลังสะสมฉากจบ (COLLECTION MODAL)
+         ====================================================================== -->
+    <div id="collection-screen" class="overlay-screen hidden">
+        <h2 class="game-title" style="font-size: 1.7rem;">สมุดบันทึกฉากจบ</h2>
+        <p class="game-subtitle" style="margin-bottom: 8px;">ปลดล็อกเส้นทางโชคชะตาทั้งหมด 4 รูปแบบ</p>
+
+        <div id="collection-list" class="collection-list"></div>
+
+        <button id="close-collection-btn" class="primary-btn">
+            กลับหน้าหลัก
+        </button>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * หอคอยแห่งกาลเวลา (THE TOWER OF CHRONOS) - ENGINE & STORY DATA
+ * ============================================================================
+ */
+(function() {
+    // ------------------------------------------------------------------------
+    // 1. ระบบเสียงสังเคราะห์ (Web Audio API - ทำงานออฟไลน์ 100%)
+    // ------------------------------------------------------------------------
+    class SoundFX {
+        constructor() {
+            this.ctx = null;
+            this.enabled = localStorage.getItem('chronos_sound') !== 'false';
+        }
+
+        init() {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+        }
+
+        toggle() {
+            this.enabled = !this.enabled;
+            localStorage.setItem('chronos_sound', this.enabled);
+            if (this.enabled) {
+                this.init();
+                this.playTone(587.33, 'sine', 0.12, 0.12);
+            }
+            return this.enabled;
+        }
+
+        playTone(freq, type = 'sine', duration = 0.15, vol = 0.15) {
+            if (!this.enabled) return;
+            try {
+                this.init();
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        playTypeTick() {
+            this.playTone(720 + Math.random() * 140, 'triangle', 0.03, 0.03);
+        }
+
+        playCorrect() {
+            this.playTone(523.25, 'sine', 0.15, 0.18); // C5
+            setTimeout(() => this.playTone(659.25, 'sine', 0.15, 0.18), 90); // E5
+            setTimeout(() => this.playTone(783.99, 'sine', 0.28, 0.2), 180); // G5
+        }
+
+        playWrong() {
+            this.playTone(220, 'sawtooth', 0.18, 0.15);
+            setTimeout(() => this.playTone(175, 'sawtooth', 0.3, 0.18), 130);
+        }
+
+        playNextScene() {
+            this.playTone(440, 'sine', 0.12, 0.1);
+            setTimeout(() => this.playTone(554.37, 'sine', 0.2, 0.12), 70);
+        }
+    }
+
+    const sfx = new SoundFX();
+
+    // ------------------------------------------------------------------------
+    // 2. คลังภาพประกอบฉากแบบ SVG (Dynamic Vector Illustrations)
+    // ------------------------------------------------------------------------
+    const ILLUSTRATIONS = {
+        // ฉากที่ 1: ป่าต้องมนต์ยามค่ำคืน
+        forest: `
+        <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+            <defs>
+                <linearGradient id="skyForest" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0b132b"/>
+                    <stop offset="60%" stop-color="#1c2541"/>
+                    <stop offset="100%" stop-color="#3a506b"/>
+                </linearGradient>
+                <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fff3b0" stop-opacity="0.9"/>
+                    <stop offset="40%" stop-color="#f6c96b" stop-opacity="0.3"/>
+                    <stop offset="100%" stop-color="#f6c96b" stop-opacity="0"/>
+                </radialGradient>
+            </defs>
+            <rect width="400" height="240" fill="url(#skyForest)"/>
+            <!-- ดวงจันทร์และแสงเรือง -->
+            <circle cx="295" cy="65" r="55" fill="url(#moonGlow)" class="anim-pulse"/>
+            <circle cx="295" cy="65" r="22" fill="#fff3b0"/>
+            <!-- ดวงดาว -->
+            <circle cx="60" cy="40" r="1.5" fill="#fff" opacity="0.8"/>
+            <circle cx="130" cy="28" r="2" fill="#5ce1e6" opacity="0.9"/>
+            <circle cx="210" cy="50" r="1.5" fill="#fff" opacity="0.7"/>
+            <circle cx="355" cy="35" r="1.8" fill="#fff" opacity="0.8"/>
+            <!-- ภูเขาไกลๆ -->
+            <path d="M0 175 L90 110 L180 165 L280 95 L400 170 L400 240 L0 240 Z" fill="#111827" opacity="0.7"/>
+            <!-- เงาหอคอยลิบๆ -->
+            <path d="M188 155 L193 70 L200 52 L207 70 L212 155 Z" fill="#090d16"/>
+            <circle cx="200" cy="68" r="3" fill="#5ce1e6" class="anim-pulse"/>
+            <!-- ต้นไม้ใหญ่ซ้ายขวา -->
+            <path d="M-10 240 L25 90 L65 240 Z" fill="#070b14"/>
+            <path d="M35 240 L75 120 L115 240 Z" fill="#0b111e"/>
+            <path d="M300 240 L345 100 L395 240 Z" fill="#070b14"/>
+            <path d="M265 240 L305 135 L345 240 Z" fill="#0b111e"/>
+            <!-- พื้นทางเดิน -->
+            <path d="M0 205 Q200 185 400 210 L400 240 L0 240 Z" fill="#05080f"/>
+            <!-- หิ่งห้อยเรืองแสง -->
+            <circle cx="110" cy="160" r="2.5" fill="#5ce1e6" class="anim-float"/>
+            <circle cx="250" cy="145" r="2" fill="#f6c96b" class="anim-float"/>
+            <circle cx="165" cy="180" r="2.2" fill="#5ce1e6" class="anim-pulse"/>
+        </svg>`,
+
+        // ฉากที่ 2: ประตูหินโบราณเรืองแสง
+        gate: `
+        <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+            <defs>
+                <linearGradient id="gateBg" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#120d26"/>
+                    <stop offset="100%" stop-color="#241744"/>
+                </linearGradient>
+                <radialGradient id="portalLight" cx="50%" cy="55%" r="45%">
+                    <stop offset="0%" stop-color="#5ce1e6" stop-opacity="0.85"/>
+                    <stop offset="55%" stop-color="#7b2cbf" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#120d26" stop-opacity="0"/>
+                </radialGradient>
+            </defs>
+            <rect width="400" height="240" fill="url(#gateBg)"/>
+            <circle cx="200" cy="135" r="95" fill="url(#portalLight)" class="anim-pulse"/>
+            <!-- ซุ้มประตูหินโบราณ -->
+            <path d="M125 220 V110 C125 60 275 60 275 110 V220" fill="none" stroke="#334155" stroke-width="24"/>
+            <path d="M125 220 V110 C125 60 275 60 275 110 V220" fill="none" stroke="#475569" stroke-width="18" stroke-dasharray="18 4"/>
+            <!-- อักษรรูนเรืองแสงบนเสา -->
+            <circle cx="125" cy="130" r="3" fill="#5ce1e6" class="anim-pulse"/>
+            <circle cx="125" cy="165" r="3" fill="#5ce1e6" class="anim-pulse"/>
+            <circle cx="275" cy="130" r="3" fill="#5ce1e6" class="anim-pulse"/>
+            <circle cx="275" cy="165" r="3" fill="#5ce1e6" class="anim-pulse"/>
+            <!-- วงเวทย์ตรงกลางประตู -->
+            <g class="anim-spin" style="transform-origin: 200px 135px;">
+                <circle cx="200" cy="135" r="42" fill="none" stroke="#5ce1e6" stroke-width="1.5" stroke-dasharray="8 5"/>
+                <polygon points="200,98 232,153 168,153" fill="none" stroke="#f6c96b" stroke-width="1.2" opacity="0.8"/>
+                <polygon points="200,172 232,117 168,117" fill="none" stroke="#f6c96b" stroke-width="1.2" opacity="0.8"/>
+            </g>
+            <!-- ขั้นบันไดหิน -->
+            <rect x="95" y="212" width="210" height="12" rx="3" fill="#1e293b"/>
+            <rect x="75" y="224" width="250" height="16" rx="3" fill="#0f172a"/>
+        </svg>`,
+
+        // ฉากที่ 3: ห้องโถงนาฬิกาจักรกล (Hall of Gears)
+        gears: `
+        <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+            <defs>
+                <linearGradient id="gearBg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#1a1412"/>
+                    <stop offset="100%" stop-color="#2d2118"/>
+                </linearGradient>
+            </defs>
+            <rect width="400" height="240" fill="url(#gearBg)"/>
+            <!-- ฟันเฟืองขนาดใหญ่หมุนช้าๆ -->
+            <g class="anim-spin" style="transform-origin: 110px 95px;">
+                <circle cx="110" cy="95" r="52" fill="none" stroke="#b58324" stroke-width="10" stroke-dasharray="14 10" opacity="0.45"/>
+                <circle cx="110" cy="95" r="36" fill="none" stroke="#f6c96b" stroke-width="3" opacity="0.5"/>
+            </g>
+            <g class="anim-spin" style="transform-origin: 295px 140px; animation-direction: reverse;">
+                <circle cx="295" cy="140" r="64" fill="none" stroke="#9c6644" stroke-width="12" stroke-dasharray="16 12" opacity="0.4"/>
+                <circle cx="295" cy="140" r="44" fill="none" stroke="#e09f3e" stroke-width="3" opacity="0.45"/>
+            </g>
+            <!-- หน้าปัดนาฬิกาโบราณตรงกลาง -->
+            <circle cx="200" cy="115" r="66" fill="#14100e" stroke="#f6c96b" stroke-width="4"/>
+            <circle cx="200" cy="115" r="56" fill="none" stroke="#f6c96b" stroke-width="1" stroke-dasharray="3 6"/>
+            <!-- เข็มนาฬิกา -->
+            <line x1="200" y1="115" x2="200" y2="72" stroke="#fff3b0" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="200" y1="115" x2="232" y2="128" stroke="#5ce1e6" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="200" cy="115" r="6" fill="#f6c96b"/>
+            <!-- แสงส่องจากด้านบน -->
+            <polygon points="150,0 250,0 310,240 90,240" fill="#f6c96b" opacity="0.07"/>
+        </svg>`,
+
+        // ฉากที่ 4: ห้องสมุดลอยฟ้า (Astral Library)
+        library: `
+        <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+            <defs>
+                <linearGradient id="libBg" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0d1b2a"/>
+                    <stop offset="100%" stop-color="#1b263b"/>
+                </linearGradient>
+            </defs>
+            <rect width="400" height="240" fill="url(#libBg)"/>
+            <!-- ชั้นหนังสือสูงตระหง่านซ้ายขวา -->
+            <rect x="15" y="20" width="75" height="220" fill="#09111e" stroke="#334155" stroke-width="2"/>
+            <line x1="15" y1="65" x2="90" y2="65" stroke="#475569" stroke-width="3"/>
+            <line x1="15" y1="115" x2="90" y2="115" stroke="#475569" stroke-width="3"/>
+            <line x1="15" y1="165" x2="90" y2="165" stroke="#475569" stroke-width="3"/>
+
+            <rect x="310" y="20" width="75" height="220" fill="#09111e" stroke="#334155" stroke-width="2"/>
+            <line x1="310" y1="65" x2="385" y2="65" stroke="#475569" stroke-width="3"/>
+            <line x1="310" y1="115" x2="385" y2="115" stroke="#475569" stroke-width="3"/>
+            <line x1="310" y1="165" x2="385" y2="165" stroke="#475569" stroke-width="3"/>
+
+            <!-- ลูกแก้วพยากรณ์ลอยกลางห้อง -->
+            <circle cx="200" cy="115" r="48" fill="#5ce1e6" opacity="0.15" class="anim-pulse"/>
+            <g class="anim-float">
+                <circle cx="200" cy="110" r="28" fill="#1e3a5f" stroke="#5ce1e6" stroke-width="2.5"/>
+                <ellipse cx="200" cy="110" rx="38" ry="10" fill="none" stroke="#f6c96b" stroke-width="1.5" transform="rotate(-18 200 110)"/>
+                <circle cx="192" cy="102" r="5" fill="#ffffff" opacity="0.6"/>
+            </g>
+            <!-- หนังสือบินได้ -->
+            <path d="M125 85 Q138 78 145 88 Q152 78 165 85" fill="none" stroke="#f6c96b" stroke-width="2.5" stroke-linecap="round" class="anim-float"/>
+            <path d="M240 65 Q253 58 260 68 Q267 58 280 65" fill="none" stroke="#5ce1e6" stroke-width="2.5" stroke-linecap="round" class="anim-float"/>
+        </svg>`,
+
+        // ฉากที่ 5: ผู้พิทักษ์วิญญาณ (Spirit Guardian)
+        guardian: `
+        <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+            <defs>
+                <radialGradient id="spiritAura" cx="50%" cy="45%" r="50%">
+                    <stop offset="0%" stop-color="#9d4edd" stop-opacity="0.6"/>
+                    <stop offset="60%" stop-color="#3c096c" stop-opacity="0.3"/>
+                    <stop offset="100%" stop-color="#090b16" stop-opacity="0"/>
+                </radialGradient>
+            </defs>
+            <rect width="400" height="240" fill="#0d0718"/>
+            <circle cx="200" cy="115" r="110" fill="url(#spiritAura)" class="anim-pulse"/>
+            <!-- วงแหวนด้านหลังผู้พิทักษ์ -->
+            <circle cx="200" cy="105" r="56" fill="none" stroke="#f6c96b" stroke-width="1.5" stroke-dasharray="4 6" class="anim-spin" style="transform-origin: 200px 105px;"/>
+            <!-- ร่างผู้พิทักษ์ในผ้าคลุมลึกลับ -->
+            <g class="anim-float">
+                <path d="M155 210 C155 135 172 95 200 95 C228 95 245 135 245 210 Z" fill="#1e1b4b" stroke="#7b2cbf" stroke-width="2"/>
+                <!-- ฮู้ดและดวงตาเรืองแสง -->
+                <path d="M178 96 C178 68 222 68 222 96 C222 112 208 118 200 118 C192 118 178 112 178 96 Z" fill="#0f172a" stroke="#f6c96b" stroke-width="2"/>
+                <ellipse cx="192" cy="95" rx="4" ry="2.5" fill="#5ce1e6"/>
+                <ellipse cx="208" cy="95" rx="4" ry="2.5" fill="#5ce1e6"/>
+                <!-- คทาแห่งกาลเวลา -->
+                <line x1="255" y1="65" x2="245" y2="215" stroke="#f6c96b" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="255" cy="62" r="10" fill="#5ce1e6" opacity="0.85"/>
+                <circle cx="255" cy="62" r="16" fill="none" stroke="#f6c96b" stroke-width="1.5"/>
+            </g>
+        </svg>`,
+
+        // ฉากที่ 6: ยอดหอคอยแห่งดวงดาว (Summit of Stars)
+        summit: `
+        <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+            <defs>
+                <linearGradient id="cosmicSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#050510"/>
+                    <stop offset="50%" stop-color="#191645"/>
+                    <stop offset="100%" stop-color="#43c6ac"/>
+                </linearGradient>
+            </defs>
+            <rect width="400" height="240" fill="url(#cosmicSky)"/>
+            <!-- เนบิวลาและทางช้างเผือก -->
+            <ellipse cx="200" cy="85" rx="160" ry="45" fill="#9d4edd" opacity="0.22" transform="rotate(-12 200 85)"/>
+            <circle cx="200" cy="90" r="42" fill="#fff3b0" opacity="0.2" class="anim-pulse"/>
+            <circle cx="200" cy="90" r="20" fill="#fff3b0"/>
+            <!-- ดวงดาวระยิบระยับ -->
+            <circle cx="70" cy="45" r="2" fill="#fff"/>
+            <circle cx="120" cy="80" r="1.5" fill="#5ce1e6"/>
+            <circle cx="290" cy="40" r="2.2" fill="#fff"/>
+            <circle cx="330" cy="95" r="1.8" fill="#f6c96b"/>
+            <circle cx="155" cy="30" r="1.5" fill="#fff"/>
+            <!-- แท่นบูชาบนยอดหอคอย -->
+            <polygon points="110,240 145,175 255,175 290,240" fill="#0f172a" stroke="#f6c96b" stroke-width="1.5"/>
+            <rect x="175" y="152" width="50" height="23" rx="3" fill="#1e293b" stroke="#5ce1e6" stroke-width="1.5"/>
+            <!-- คริสตัลแห่งนิรันดร์ -->
+            <polygon points="200,108 214,130 200,148 186,130" fill="#5ce1e6" stroke="#ffffff" stroke-width="1.5" class="anim-float"/>
+        </svg>`
+    };
+
+    // ------------------------------------------------------------------------
+    // 3. ข้อมูลเนื้อเรื่องและคำถามปริศนา (Story Script & Quiz Nodes)
+    // ------------------------------------------------------------------------
+    const STORY_NODES = {
+        start: {
+            chapter: "บทที่ 1 • ป่าต้องมนต์",
+            scene: "forest",
+            speaker: "ผู้เล่าเรื่อง",
+            text: "ท่ามกลางม่านหมอกยามค่ำคืน คุณเดินทางมาถึงชายป่าต้องมนต์ เบื้องหน้าคือ 'หอคอยแห่งกาลเวลา' ที่ตั้งตระหง่านเสียดฟ้า บนพื้นหินมีรอยจารึกโบราณเรืองแสงจางๆ คุณจะทำอย่างไร?",
+            choices: [
+                {
+                    text: "ก้มลงอ่านจารึกโบราณอย่างละเอียด (+1 ปัญญา)",
+                    wisdom: 1,
+                    hp: 0,
+                    feedback: { type: "correct", msg: "คุณค้นพบคำใบ้: 'ผู้ที่เคารพเวลา ย่อมมองเห็นความจริง' (+1 ปัญญา)" },
+                    next: "gate_riddle"
+                },
+                {
+                    text: "รีบเดินตรงไปยังประตูหอคอยทันที",
+                    wisdom: 0,
+                    hp: 0,
+                    feedback: { type: "neutral", msg: "คุณก้าวเท้าอย่างมั่นคงมุ่งหน้าสู่ประตูใหญ่ของหอคอย" },
+                    next: "gate_riddle"
+                }
+            ]
+        },
+
+        gate_riddle: {
+            chapter: "บทที่ 2 • ประตูหินแห่งปริศนา",
+            scene: "gate",
+            speaker: "เสียงกระซิบจากประตูศิลา",
+            text: "ประตูหินขนาดมหึมาปิดสนิท วงเวทย์สีฟ้าสว่างขึ้นพร้อมคำถามก้องกังวาน: 'ฉันเดินหน้าอยู่เสมอ แต่ไม่มีขา ฉันบอกความจริงแก่ทุกคน แต่ไม่มีปาก ฉันคืออะไร?'",
+            choices: [
+                {
+                    text: "นาฬิกา (Clock)",
+                    wisdom: 2,
+                    hp: 0,
+                    feedback: { type: "correct", msg: "ถูกต้อง! วงเวทย์ปลดล็อกและเปิดทางให้คุณ (+2 ปัญญา)" },
+                    next: "gear_hall"
+                },
+                {
+                    text: "สายลม (The Wind)",
+                    wisdom: 0,
+                    hp: -1,
+                    feedback: { type: "wrong", msg: "คำตอบผิด! พลังเวทย์สะท้อนใส่คุณ (-1 พลังใจ) ประตูเปิดออกอย่างฝืดเคือง" },
+                    next: "gear_hall"
+                },
+                {
+                    text: "เงาในกระจก (Reflection)",
+                    wisdom: 0,
+                    hp: -1,
+                    feedback: { type: "wrong", msg: "คำตอบผิด! อักษรรูนแผดเผาพลังใจของคุณ (-1 พลังใจ)" },
+                    next: "gear_hall"
+                }
+            ]
+        },
+
+        gear_hall: {
+            chapter: "บทที่ 3 • โถงฟันเฟืองนิรันดร์",
+            scene: "gears",
+            speaker: "กลไกแห่งกาลเวลา",
+            text: "ภายในชั้นแรกเต็มไปด้วยฟันเฟืองทองเหลืองยักษ์ที่หมุนประสานกัน หน้าปัดนาฬิกากลางห้องหยุดเดิน โดยมีรหัสตัวเลขสลักไว้: 2, 6, 12, 20, 30, ... ตัวเลขถัดไปคืออะไรเพื่อเดินเครื่องนาฬิกา?",
+            choices: [
+                {
+                    text: "40 (เพิ่มขึ้นทีละ 10)",
+                    wisdom: 0,
+                    hp: -1,
+                    feedback: { type: "wrong", msg: "ฟันเฟืองขัดข้อง! ลำดับที่ถูกต้องคือ +4, +6, +8, +10, +12 (-1 พลังใจ)" },
+                    next: "astral_library"
+                },
+                {
+                    text: "42 (เพิ่มขึ้นทีละ +4, +6, +8, +10, +12)",
+                    wisdom: 2,
+                    hp: 0,
+                    feedback: { type: "correct", msg: "ยอดเยี่ยม! ฟันเฟืองกลับมาหมุนอย่างนุ่มนวล บันไดวนปรากฏขึ้น (+2 ปัญญา)" },
+                    next: "astral_library"
+                },
+                {
+                    text: "36 (เลขยกกำลังสอง)",
+                    wisdom: 0,
+                    hp: -1,
+                    feedback: { type: "wrong", msg: "เข็มนาฬิกาตีกลับ! คุณเสียการทรงตัว (-1 พลังใจ)" },
+                    next: "astral_library"
+                }
+            ]
+        },
+
+        astral_library: {
+            chapter: "บทที่ 4 • ห้องสมุดลอยฟ้า",
+            scene: "library",
+            speaker: "ผู้เล่าเรื่อง",
+            text: "คุณขึ้นมาถึงห้องสมุดที่หนังสือลอยได้ดั่งฝูงนก กลางห้องมีลูกแก้วพยากรณ์ส่องแสงนวลตา คุณเหลือบไปเห็นตำราเล่มหนึ่งกำลังส่องแสงสีทอง คุณจะเลือกทำสิ่งใด?",
+            choices: [
+                {
+                    text: "เปิดอ่านตำราแห่งดวงดาวเพื่อฟื้นฟูจิตใจ",
+                    wisdom: 1,
+                    hp: 1,
+                    feedback: { type: "correct", msg: "แสงอุ่นจากตำราชำระล้างความเหนื่อยล้า! (+1 พลังใจ, +1 ปัญญา)" },
+                    next: "library_quiz"
+                },
+                {
+                    text: "เพ่งมองเข้าไปในลูกแก้วพยากรณ์เพื่อหาทางลัด",
+                    wisdom: 2,
+                    hp: 0,
+                    feedback: { type: "correct", msg: "คุณมองเห็นโครงสร้างของหอคอยทั้งหมดอย่างแจ่มแจ้ง (+2 ปัญญา)" },
+                    next: "library_quiz"
+                }
+            ]
+        },
+
+        library_quiz: {
+            chapter: "บทที่ 5 • บททดสอบแห่งความรู้",
+            scene: "library",
+            speaker: "เสียงแห่งห้องสมุด",
+            text: "ก่อนจะผ่านพ้นห้องสมุด หนังสือเล่มยักษ์กางออกและถามปริศนา: 'ยิ่งคุณเอาออกไปจากฉันมากเท่าไหร่ ฉันก็ยิ่งใหญ่ขึ้นเท่านั้น ฉันคืออะไร?'",
+            choices: [
+                {
+                    text: "ความทรงจำ (Memory)",
+                    wisdom: 0,
+                    hp: -1,
+                    feedback: { type: "wrong", msg: "หน้ากระดาษปิดดังปัง! คำตอบที่แท้จริงคือ 'หลุม' (-1 พลังใจ)" },
+                    next: "guardian_trial"
+                },
+                {
+                    text: "หลุมหรือบ่อ (A Hole)",
+                    wisdom: 2,
+                    hp: 0,
+                    feedback: { type: "correct", msg: "หลักแหลมมาก! ยิ่งขุดดินออก หลุมก็ยิ่งใหญ่ขึ้น (+2 ปัญญา)" },
+                    next: "guardian_trial"
+                },
+                {
+                    text: "กองไฟ (A Fire)",
+                    wisdom: 0,
+                    hp: -1,
+                    feedback: { type: "wrong", msg: "เปลวไฟมอดดับลง คุณรู้สึกหนาวสะท้าน (-1 พลังใจ)" },
+                    next: "guardian_trial"
+                }
+            ]
+        },
+
+        guardian_trial: {
+            chapter: "บทที่ 6 • ผู้พิทักษ์วิญญาณ",
+            scene: "guardian",
+            speaker: "ผู้พิทักษ์แห่งกาลเวลา",
+            text: "ร่างสูงใหญ่ในผ้าคลุมสีครามปรากฏตัวขวางทางขึ้นสู่ยอดหอคอย ดวงตาสีฟ้าจ้องมองลึกเข้ามาในจิตใจคุณ 'เจ้าเดินทางมาไกลถึงเพียงนี้... อะไรคือสิ่งที่มนุษย์ทุกคนมีเท่ากันในแต่ละวัน แต่ไม่อาจซื้อคืนได้?'",
+            choices: [
+                {
+                    text: "เวลา 24 ชั่วโมง",
+                    wisdom: 2,
+                    hp: 0,
+                    feedback: { type: "correct", msg: "ผู้พิทักษ์โค้งคำนับอย่างชื่นชม 'เจ้าเข้าใจแก่นแท้ของหอคอยนี้แล้ว' (+2 ปัญญา)" },
+                    next: "summit_choice"
+                },
+                {
+                    text: "โอกาสในการเริ่มต้นใหม่",
+                    wisdom: 1,
+                    hp: 0,
+                    feedback: { type: "neutral", msg: "ผู้พิทักษ์พยักหน้าช้าๆ 'เป็นคำตอบที่งดงาม แม้จะยังไม่ตรงที่สุดก็ตาม' (+1 ปัญญา)" },
+                    next: "summit_choice"
+                },
+                {
+                    text: "ทรัพย์สมบัติและอำนาจ",
+                    wisdom: 0,
+                    hp: -1,
+                    feedback: { type: "wrong", msg: "ผู้พิทักษ์ส่ายหน้าอย่างผิดหวัง 'สิ่งนั้นหาได้เท่าเทียมกันไม่' (-1 พลังใจ)" },
+                    next: "summit_choice"
+                }
+            ]
+        },
+
+        summit_choice: {
+            chapter: "บทสุดท้าย • ยอดหอคอยแห่งดวงดาว",
+            scene: "summit",
+            speaker: "คริสตัลแห่งนิรันดร์",
+            text: "คุณก้าวขึ้นมาถึงยอดสูงสุดของหอคอย เบื้องหน้าคือ 'คริสตัลแห่งนิรันดร์' ที่ลอยอยู่เหนือแท่นบูชาท่ามกลางหมู่ดาว คุณจะใช้พลังของคริสตัลนี้ทำสิ่งใด?",
+            choices: [
+                {
+                    text: "ผสานปัญญาเข้ากับคริสตัล เพื่อเป็นผู้พิทักษ์กาลเวลาคนใหม่",
+                    wisdom: 1,
+                    hp: 0,
+                    isFinal: true,
+                    endingPreference: "guardian"
+                },
+                {
+                    text: "ปลดปล่อยพลังแห่งเวลาให้ไหลเวียนอย่างอิสระสู่โลกเบื้องล่าง",
+                    wisdom: 1,
+                    hp: 0,
+                    isFinal: true,
+                    endingPreference: "liberator"
+                }
+            ]
+        }
+    };
+
+    // ------------------------------------------------------------------------
+    // 4. ข้อมูลฉากจบทั้ง 4 รูปแบบ (Multiple Endings)
+    // ------------------------------------------------------------------------
+    const ENDINGS = {
+        true_sage: {
+            id: "true_sage",
+            badge: "ฉากจบที่ 1/4 • ระดับตำนาน",
+            title: "มหาปราชญ์ผู้พิทักษ์กาลเวลา",
+            desc: "ด้วยปัญญาอันเฉียบแหลมและจิตใจที่เปี่ยมด้วยคุณธรรม คริสตัลแห่งนิรันดร์ยอมรับคุณเป็นนายเหนือหอคอย คุณได้ใช้ความรู้ชี้แนะผู้คนทั่วโลกให้เห็นคุณค่าของทุกวินาที",
+            scene: "summit"
+        },
+        time_liberator: {
+            id: "time_liberator",
+            badge: "ฉากจบที่ 2/4 • ผู้ปลดปล่อย",
+            title: "นักเดินทางผู้ปลดปล่อยสายธารเวลา",
+            desc: "คุณเลือกที่จะไม่ครอบครองพลังไว้เพียงผู้เดียว แต่ปลดปล่อยแสงแห่งคริสตัลให้กลับคืนสู่ธรรมชาติ หอคอยสลายกลายเป็นละอองดาวอันงดงาม และคุณออกเดินทางผจญภัยครั้งใหม่",
+            scene: "forest"
+        },
+        weary_traveler: {
+            id: "weary_traveler",
+            badge: "ฉากจบที่ 3/4 • ผู้รอดชีวิต",
+            title: "ผู้รอดชีวิตจากเขาวงกตเวลา",
+            desc: "แม้จะฝ่าฟันปริศนามาได้จนถึงยอดหอคอย แต่บาดแผลทางใจและความสับสนทำให้คุณยังไม่อาจเข้าถึงพลังสูงสุดของคริสตัล คุณเดินทางกลับสู่โลกเบื้องล่างพร้อมบทเรียนล้ำค่า",
+            scene: "gate"
+        },
+        lost_in_time: {
+            id: "lost_in_time",
+            badge: "ฉากจบที่ 4/4 • หลงทางในห้วงเวลา",
+            title: "วิญญาณผู้หลงทางในหอคอย",
+            desc: "พลังใจของคุณหมดลงระหว่างการทดสอบ กลไกของหอคอยจึงส่งคุณกลับมายังจุดเริ่มต้นท่ามกลางหมอกยามค่ำคืน... แต่ความทรงจำทั้งหมดยังคงอยู่ พร้อมให้คุณแก้ตัวอีกครั้ง!",
+            scene: "guardian"
+        }
+    };
+
+    // ------------------------------------------------------------------------
+    // 5. สถานะเกมและการอ้างอิง DOM (Game State & UI)
+    // ------------------------------------------------------------------------
+    let state = {
+        hp: 3,
+        maxHp: 3,
+        wisdom: 0,
+        currentNodeId: "start",
+        isTyping: false,
+        fullText: "",
+        typeTimer: null,
+        unlockedEndings: JSON.parse(localStorage.getItem('chronos_endings') || '[]')
+    };
+
+    const heartsDisplay = document.getElementById('hearts-display');
+    const wisdomScoreEl = document.getElementById('wisdom-score');
+    const chapterBadgeEl = document.getElementById('chapter-badge');
+    const svgCanvasEl = document.getElementById('svg-canvas');
+    const sceneStageEl = document.getElementById('scene-stage');
+
+    const dialogueBox = document.getElementById('dialogue-box');
+    const speakerNameEl = document.getElementById('speaker-name');
+    const dialogueTextEl = document.getElementById('dialogue-text');
+    const tapHintEl = document.getElementById('tap-hint');
+    const feedbackToastEl = document.getElementById('feedback-toast');
+    const choicesListEl = document.getElementById('choices-list');
+
+    const startScreen = document.getElementById('start-screen');
+    const endingScreen = document.getElementById('ending-screen');
+    const collectionScreen = document.getElementById('collection-screen');
+    const unlockedCountEl = document.getElementById('unlocked-count');
+
+    const soundToggleBtn = document.getElementById('sound-toggle-btn');
+    const iconSoundOn = document.getElementById('icon-sound-on');
+    const iconSoundOff = document.getElementById('icon-sound-off');
+
+    function updateSoundUI() {
+        iconSoundOn.style.display = sfx.enabled ? 'block' : 'none';
+        iconSoundOff.style.display = sfx.enabled ? 'none' : 'block';
+    }
+    updateSoundUI();
+    unlockedCountEl.textContent = state.unlockedEndings.length;
+
+    // อัปเดตแถบหัวใจและคะแนนปัญญา
+    function updateHUD() {
+        const hearts = heartsDisplay.querySelectorAll('.heart-icon');
+        hearts.forEach((heart, idx) => {
+            if (idx < state.hp) {
+                heart.classList.remove('lost');
+            } else {
+                heart.classList.add('lost');
+            }
+        });
+        wisdomScoreEl.textContent = state.wisdom;
+    }
+
+    // เอฟเฟกต์พิมพ์ดีด (Typewriter Effect)
+    function typeDialogue(text, onComplete) {
+        clearInterval(state.typeTimer);
+        state.isTyping = true;
+        state.fullText = text;
+        dialogueTextEl.textContent = "";
+        tapHintEl.style.display = "block";
+        choicesListEl.innerHTML = "";
+
+        let i = 0;
+        state.typeTimer = setInterval(() => {
+            dialogueTextEl.textContent += text.charAt(i);
+            if (i % 3 === 0) sfx.playTypeTick();
+            i++;
+            if (i >= text.length) {
+                finishTyping(onComplete);
+            }
+        }, 26);
+
+        // เก็บ callback ไว้เผื่อผู้เล่นแตะเร่งข้อความ
+        dialogueBox.onclick = () => {
+            if (state.isTyping) {
+                finishTyping(onComplete);
+            }
+        };
+    }
+
+    function finishTyping(onComplete) {
+        clearInterval(state.typeTimer);
+        state.isTyping = false;
+        dialogueTextEl.textContent = state.fullText;
+        tapHintEl.style.display = "none";
+        if (onComplete) onComplete();
+    }
+
+    // แสดงฉากและตัวเลือก
+    function renderNode(nodeId) {
+        const node = STORY_NODES[nodeId];
+        if (!node) return;
+
+        state.currentNodeId = nodeId;
+        chapterBadgeEl.textContent = node.chapter;
+        speakerNameEl.textContent = node.speaker;
+
+        // เปลี่ยนภาพประกอบ SVG
+        svgCanvasEl.innerHTML = ILLUSTRATIONS[node.scene] || ILLUSTRATIONS.forest;
+
+        // พิมพ์ข้อความเนื้อเรื่อง แล้วค่อยแสดงตัวเลือก
+        typeDialogue(node.text, () => {
+            renderChoices(node.choices);
+        });
+    }
+
+    function renderChoices(choices) {
+        choicesListEl.innerHTML = "";
+        const labels = ["ก", "ข", "ค"];
+
+        choices.forEach((choice, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'choice-btn';
+            btn.innerHTML = `
+                <span class="choice-badge">${labels[index] || (index + 1)}</span>
+                <span>${choice.text}</span>
+            `;
+
+            btn.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                handleChoiceSelect(choice, btn);
+            });
+
+            choicesListEl.appendChild(btn);
+        });
+    }
+
+    function handleChoiceSelect(choice, selectedBtn) {
+        // ปิดการกดซ้ำทันที
+        const allBtns = choicesListEl.querySelectorAll('.choice-btn');
+        allBtns.forEach(b => b.classList.add('disabled'));
+
+        // คำนวณค่าสถานะ
+        state.wisdom = Math.max(0, state.wisdom + (choice.wisdom || 0));
+        state.hp = Math.min(state.maxHp, Math.max(0, state.hp + (choice.hp || 0)));
+        updateHUD();
+
+        // แสดงเอฟเฟกต์เสียงและสีปุ่ม
+        if (choice.hp < 0) {
+            sfx.playWrong();
+            selectedBtn.classList.add('chosen-wrong');
+            sceneStageEl.classList.remove('shake-anim');
+            void sceneStageEl.offsetWidth; // trigger reflow
+            sceneStageEl.classList.add('shake-anim');
+        } else if (choice.wisdom >= 2 || (choice.feedback && choice.feedback.type === 'correct')) {
+            sfx.playCorrect();
+            selectedBtn.classList.add('chosen-correct');
+        } else {
+            sfx.playNextScene();
+            selectedBtn.classList.add('chosen-correct');
+        }
+
+        // แสดงแถบแจ้งเตือนผลลัพธ์
+        if (choice.feedback) {
+            feedbackToastEl.className = choice.feedback.type;
+            feedbackToastEl.textContent = choice.feedback.msg;
+        }
+
+        // หน่วงเวลาสั้นๆ ให้ผู้เล่นอ่านผลลัพธ์ก่อนไปฉากถัดไป
+        setTimeout(() => {
+            feedbackToastEl.className = "";
+            feedbackToastEl.style.display = "none";
+
+            // ตรวจสอบว่าพลังใจหมดหรือไม่ (Bad Ending)
+            if (state.hp <= 0) {
+                triggerEnding(ENDINGS.lost_in_time);
+                return;
+            }
+
+            // ตรวจสอบว่าเป็นฉากสุดท้ายหรือไม่
+            if (choice.isFinal) {
+                if (state.wisdom >= 8 && choice.endingPreference === "guardian") {
+                    triggerEnding(ENDINGS.true_sage);
+                } else if (state.wisdom >= 6 && choice.endingPreference === "liberator") {
+                    triggerEnding(ENDINGS.time_liberator);
+                } else {
+                    triggerEnding(ENDINGS.weary_traveler);
+                }
+                return;
+            }
+
+            // ไปยังฉากถัดไป
+            renderNode(choice.next);
+        }, 1250);
+    }
+
+    // แสดงฉากจบและบันทึกลงสมุดสะสม
+    function triggerEnding(endingObj) {
+        sfx.playCorrect();
+
+        if (!state.unlockedEndings.includes(endingObj.id)) {
+            state.unlockedEndings.push(endingObj.id);
+            localStorage.setItem('chronos_endings', JSON.stringify(state.unlockedEndings));
+            unlockedCountEl.textContent = state.unlockedEndings.length;
+        }
+
+        document.getElementById('ending-art').innerHTML = ILLUSTRATIONS[endingObj.scene];
+        document.getElementById('ending-art').querySelector('svg').style.borderRadius = "20px";
+        document.getElementById('ending-badge').textContent = endingObj.badge;
+        document.getElementById('ending-title').textContent = endingObj.title;
+        document.getElementById('ending-desc').textContent = endingObj.desc;
+        document.getElementById('end-hearts').textContent = `${state.hp} / ${state.maxHp}`;
+        document.getElementById('end-wisdom').textContent = `${state.wisdom} คะแนน`;
+
+        endingScreen.classList.remove('hidden');
+    }
+
+    // แสดงหน้าสมุดบันทึกฉากจบ
+    function renderCollection() {
+        const listEl = document.getElementById('collection-list');
+        listEl.innerHTML = "";
+
+        Object.values(ENDINGS).forEach((end, idx) => {
+            const isUnlocked = state.unlockedEndings.includes(end.id);
+            const item = document.createElement('div');
+            item.className = `collection-item ${isUnlocked ? 'unlocked' : 'locked'}`;
+            item.innerHTML = `
+                <div class="collection-item-title">
+                    ${isUnlocked ? `★ ${end.title}` : `🔒 ฉากจบที่ ${idx + 1} (ยังไม่ปลดล็อก)`}
+                </div>
+                <div class="collection-item-desc">
+                    ${isUnlocked ? end.desc : 'ออกเดินทางและเลือกเส้นทางที่แตกต่างเพื่อค้นพบฉากจบนี้'}
+                </div>
+            `;
+            listEl.appendChild(item);
+        });
+    }
+
+    // เริ่มเกมใหม่
+    function startNewGame() {
+        sfx.init();
+        sfx.playNextScene();
+        state.hp = 3;
+        state.wisdom = 0;
+        updateHUD();
+        feedbackToastEl.style.display = "none";
+        startScreen.classList.add('hidden');
+        endingScreen.classList.add('hidden');
+        collectionScreen.classList.add('hidden');
+        renderNode("start");
+    }
+
+    // ------------------------------------------------------------------------
+    // 6. EVENT LISTENERS (ปุ่มกดทั้งหมด)
+    // ------------------------------------------------------------------------
+    document.getElementById('start-game-btn').addEventListener('pointerdown', startNewGame);
+    document.getElementById('replay-btn').addEventListener('pointerdown', startNewGame);
+
+    document.getElementById('open-collection-btn').addEventListener('pointerdown', () => {
+        sfx.playNextScene();
+        renderCollection();
+        collectionScreen.classList.remove('hidden');
+    });
+
+    document.getElementById('end-collection-btn').addEventListener('pointerdown', () => {
+        sfx.playNextScene();
+        renderCollection();
+        endingScreen.classList.add('hidden');
+        collectionScreen.classList.remove('hidden');
+    });
+
+    document.getElementById('close-collection-btn').addEventListener('pointerdown', () => {
+        sfx.playNextScene();
+        collectionScreen.classList.add('hidden');
+        startScreen.classList.remove('hidden');
+    });
+
+    soundToggleBtn.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        sfx.toggle();
+        updateSoundUI();
+    });
+
+    // ป้องกันการดึงหน้าจอลงเพื่อรีเฟรชบน iPhone Safari
+    document.addEventListener('touchmove', (e) => {
+        if (!e.target.closest('#story-container') && !e.target.closest('.collection-list')) {
+            if (e.cancelable) e.preventDefault();
+        }
+    }, { passive: false });
+})();
+</script>
+</body>
+</html>
