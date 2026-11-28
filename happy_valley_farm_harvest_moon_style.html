@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <!-- ตั้งค่า Viewport สำหรับ iPhone รองรับ Notch / Dynamic Island และป้องกันการซูมเมื่อแตะรัวๆ -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ฟาร์มสุขใจ">
+    <title>ฟาร์มสุขใจ - เกมทำฟาร์ม Harvest Moon</title>
+
+    <!-- ฟอนต์ภาษาไทยน่ารัก อ่านง่าย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           1. RESET & IPHONE SAFARI OPTIMIZATION
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-cream: #fdf8ee;
+            --wood-dark: #5c3a21;
+            --wood-mid: #8b5a2b;
+            --wood-light: #d4a373;
+            --grass-spring: #7ec850;
+            --grass-summer: #52b788;
+            --grass-autumn: #e09f3e;
+            --grass-winter: #bde0fe;
+            --panel-bg: rgba(255, 252, 245, 0.96);
+            --gold: #f59e0b;
+            --stamina: #10b981;
+            --danger: #ef4444;
+            --text-dark: #3b2615;
+            --text-muted: #7c5c43;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #2c1e12;
+            font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-dark);
+            touch-action: manipulation;
+            overscroll-behavior: none;
+        }
+
+        /* ==========================================================================
+           2. MAIN GAME CONTAINER (รองรับจอ iPhone ทุกรุ่นและจัดกลางบนจอใหญ่)
+           ========================================================================== */
+        #game-shell {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            height: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            background: var(--grass-spring);
+            transition: background-color 0.8s ease;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.75);
+            overflow: hidden;
+        }
+
+        /* ==========================================================================
+           3. TOP STATUS BAR (HUD ด้านบน)
+           ========================================================================== */
+        #top-hud {
+            padding-top: max(10px, env(safe-area-inset-top));
+            padding-left: max(12px, env(safe-area-inset-left));
+            padding-right: max(12px, env(safe-area-inset-right));
+            padding-bottom: 10px;
+            background: linear-gradient(180deg, #6f4524 0%, #5c3a21 100%);
+            border-bottom: 3px solid #3e2512;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 20;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        .hud-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hud-chip {
+            background: rgba(0, 0, 0, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 14px;
+            padding: 5px 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .season-badge {
+            background: #fef3c7;
+            color: #78350f;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 2px 0 #d97706;
+        }
+
+        .gold-chip {
+            color: #fde047;
+            font-size: 0.88rem;
+        }
+
+        /* แถบพลังงาน Stamina */
+        .stamina-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.32);
+            padding: 4px 10px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .stamina-bar-bg {
+            flex: 1;
+            height: 10px;
+            background: #291a0e;
+            border-radius: 99px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .stamina-bar-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #34d399, #10b981);
+            border-radius: 99px;
+            transition: width 0.25s ease, background 0.3s ease;
+        }
+
+        .stamina-bar-fill.low {
+            background: linear-gradient(90deg, #f87171, #ef4444);
+        }
+
+        .icon-btn-sm {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.22);
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .icon-btn-sm:active { transform: scale(0.92); }
+
+        /* ==========================================================================
+           4. FARM VIEWPORT & CANVAS (พื้นที่ฟาร์มตรงกลาง)
+           ========================================================================== */
+        #farm-viewport {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #farm-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: pointer;
+        }
+
+        /* แถบแจ้งเตือนสั้นๆ ด้านบนของฟาร์ม */
+        #toast-banner {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background: rgba(59, 38, 21, 0.92);
+            color: #fef3c7;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            border: 1px solid #d4a373;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            white-space: nowrap;
+            z-index: 15;
+        }
+
+        #toast-banner.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ปุ่มลัดในฉากฟาร์ม (เข้านอน / ร้านค้า / หมู่บ้าน) */
+        #quick-actions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 12;
+        }
+
+        .action-fab {
+            background: #fffbeb;
+            border: 2px solid #8b5a2b;
+            border-radius: 16px;
+            padding: 7px 11px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 3px 0 #5c3a21;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        .action-fab:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #5c3a21;
+        }
+
+        .action-fab.sleep-fab {
+            background: #e0e7ff;
+            border-color: #4338ca;
+            color: #1e1b4b;
+            box-shadow: 0 3px 0 #312e81;
+        }
+
+        .quest-dot {
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* ==========================================================================
+           5. BOTTOM TOOLBAR (แถบเครื่องมือสำหรับนิ้วโป้งมือเดียว)
+           ========================================================================== */
+        #bottom-dock {
+            background: linear-gradient(180deg, #8b5a2b 0%, #6f4524 100%);
+            border-top: 3px solid #3e2512;
+            padding: 8px 10px;
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 20;
+        }
+
+        /* แถบเลือกเมล็ดพันธุ์ (แสดงเมื่อเลือกเครื่องมือ "เมล็ด") */
+        #seed-selector {
+            display: none;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            scrollbar-width: none;
+        }
+        #seed-selector::-webkit-scrollbar { display: none; }
+        #seed-selector.active { display: flex; }
+
+        .seed-pill {
+            flex-shrink: 0;
+            background: #fef3c7;
+            border: 2px solid #b45309;
+            border-radius: 12px;
+            padding: 5px 10px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #78350f;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .seed-pill.selected {
+            background: #fde047;
+            border-color: #3b2615;
+            box-shadow: 0 0 0 2px #fff;
+            transform: translateY(-2px);
+        }
+
+        .seed-pill.empty {
+            opacity: 0.5;
+        }
+
+        /* แถบเครื่องมือหลัก 5 ปุ่ม */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+
+        .tool-btn {
+            background: #faedcd;
+            border: 2px solid #5c3a21;
+            border-radius: 14px;
+            padding: 7px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            font-family: 'Prompt', sans-serif;
+            color: var(--text-dark);
+            box-shadow: 0 3px 0 #3e2512;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.15s ease;
+        }
+
+        .tool-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #3e2512;
+        }
+
+        .tool-btn.active {
+            background: #fde047;
+            border-color: #b45309;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 0 #78350f;
+        }
+
+        .tool-icon { font-size: 1.35rem; line-height: 1.1; }
+        .tool-label { font-size: 0.7rem; font-weight: 700; }
+        .tool-sub { font-size: 0.62rem; color: var(--text-muted); font-weight: 600; }
+
+        /* ==========================================================================
+           6. MODALS (ร้านค้า, กระเป๋า/ขายของ, หมู่บ้าน/ชาวบ้าน, ตั้งค่า)
+           ========================================================================== */
+        .modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(28, 18, 10, 0.72);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 40;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding: 12px;
+            padding-bottom: max(14px, env(safe-area-inset-bottom));
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .modal-backdrop.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-height: 82dvh;
+            background: var(--panel-bg);
+            border: 3px solid #6f4524;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 -10px 35px rgba(0,0,0,0.45);
+            animation: slideUp 0.25s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            background: #6f4524;
+            color: #fff;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .close-modal-btn {
+            background: rgba(255,255,255,0.18);
+            border: none;
+            color: #fff;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* แท็บย่อยใน Modal */
+        .modal-tabs {
+            display: flex;
+            background: #ede0d4;
+            padding: 6px;
+            gap: 6px;
+            border-bottom: 2px solid #d4a373;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 7px 8px;
+            border: none;
+            border-radius: 12px;
+            background: transparent;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: #fff;
+            color: var(--text-dark);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .modal-body {
+            padding: 12px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .item-card {
+            background: #fff;
+            border: 2px solid #e6ccb2;
+            border-radius: 16px;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .item-emoji {
+            font-size: 1.8rem;
+            width: 42px;
+            height: 42px;
+            background: #fdf8ee;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #e6ccb2;
+            flex-shrink: 0;
+        }
+
+        .item-name {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .item-desc {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
+        .buy-btn {
+            background: #10b981;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            box-shadow: 0 3px 0 #047857;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .buy-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #047857; }
+        .buy-btn:disabled { background: #cbd5e1; box-shadow: none; color: #64748b; }
+
+        .sell-btn {
+            background: #f59e0b;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            box-shadow: 0 3px 0 #b45309;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .sell-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #b45309; }
+
+        /* การ์ดชาวบ้าน (NPC) */
+        .npc-card {
+            background: #fff;
+            border: 2px solid #e6ccb2;
+            border-radius: 18px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .npc-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .npc-avatar {
+            font-size: 2rem;
+            width: 48px;
+            height: 48px;
+            background: #fef3c7;
+            border-radius: 50%;
+            border: 2px solid #d97706;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .hearts-row {
+            color: #ef4444;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        .npc-dialogue {
+            background: #fdf8ee;
+            border-radius: 12px;
+            padding: 8px 10px;
+            font-size: 0.8rem;
+            color: #5c3a21;
+            border: 1px dashed #d4a373;
+        }
+
+        .npc-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .talk-btn {
+            flex: 1;
+            background: #3b82f6;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 7px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            box-shadow: 0 2px 0 #1d4ed8;
+            cursor: pointer;
+        }
+        .talk-btn:disabled { background: #94a3b8; box-shadow: none; }
+
+        .quest-btn {
+            flex: 1.4;
+            background: #f59e0b;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 7px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            box-shadow: 0 2px 0 #b45309;
+            cursor: pointer;
+        }
+        .quest-btn:disabled { background: #e2e8f0; color: #64748b; box-shadow: none; }
+
+        /* หน้าจอสรุปวัน (Sleep Summary Overlay) */
+        #sleep-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.92);
+            color: #fff;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            text-align: center;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        #sleep-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .sleep-box {
+            background: rgba(30, 41, 59, 0.9);
+            border: 2px solid #818cf8;
+            border-radius: 24px;
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 340px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+        }
+
+        .next-day-btn {
+            margin-top: 18px;
+            width: 100%;
+            padding: 13px;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, #fde047, #f59e0b);
+            color: #3b2615;
+            font-family: 'Prompt', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-shell">
+    <!-- ======================================================================
+         1. แถบสถานะด้านบน (TOP HUD)
+         ====================================================================== -->
+    <header id="top-hud">
+        <div class="hud-row">
+            <div id="season-display" class="season-badge">
+                <span id="season-icon">🌸</span>
+                <span id="date-text">ฤดูใบไม้ผลิ วันที่ 1</span>
+            </div>
+
+            <div class="hud-chip gold-chip">
+                <span>🪙</span>
+                <span id="gold-display">300 G</span>
+            </div>
+
+            <div style="display: flex; gap: 6px;">
+                <button id="sound-btn" class="icon-btn-sm" aria-label="เปิดหรือปิดเสียง">🔊</button>
+                <button id="settings-btn" class="icon-btn-sm" aria-label="ตั้งค่าและข้อมูลฟาร์ม">⚙️</button>
+            </div>
+        </div>
+
+        <div class="hud-row">
+            <div class="stamina-wrapper">
+                <span style="font-size: 0.85rem;">⚡</span>
+                <div class="stamina-bar-bg">
+                    <div id="stamina-fill" class="stamina-bar-fill"></div>
+                </div>
+                <span id="stamina-text" style="font-size: 0.74rem; font-weight: 700; min-width: 52px; text-align: right;">100/100</span>
+            </div>
+            <div class="hud-chip" style="font-size: 0.74rem; padding: 4px 8px;">
+                <span>📦 กล่องขาย:</span>
+                <span id="shipping-preview" style="color: #fde047;">0 G</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         2. พื้นที่ฟาร์มตรงกลาง (FARM CANVAS & QUICK BUTTONS)
+         ====================================================================== -->
+    <main id="farm-viewport">
+        <div id="toast-banner">ยินดีต้อนรับสู่ฟาร์มสุขใจ!</div>
+
+        <!-- ปุ่มลัดมุมขวาบนของฟาร์ม -->
+        <div id="quick-actions">
+            <button id="open-shop-btn" class="action-fab">
+                <span>🏪</span> ร้านค้า
+            </button>
+            <button id="open-town-btn" class="action-fab">
+                <span>🏘️</span> ชาวบ้าน <span id="quest-notif" class="quest-dot"></span>
+            </button>
+            <button id="sleep-btn" class="action-fab sleep-fab">
+                <span>🛌</span> เข้านอน
+            </button>
+        </div>
+
+        <canvas id="farm-canvas"></canvas>
+    </main>
+
+    <!-- ======================================================================
+         3. แถบเครื่องมือด้านล่าง (BOTTOM TOOLBAR)
+         ====================================================================== -->
+    <footer id="bottom-dock">
+        <!-- แถบเลือกชนิดเมล็ดพันธุ์ -->
+        <div id="seed-selector"></div>
+
+        <!-- ปุ่มเครื่องมือหลัก 5 ช่อง -->
+        <div class="tools-grid">
+            <button class="tool-btn active" data-tool="hoe">
+                <span class="tool-icon">⛏️</span>
+                <span class="tool-label">จอบ</span>
+                <span id="hoe-lv" class="tool-sub">Lv.1</span>
+            </button>
+            <button class="tool-btn" data-tool="seed">
+                <span class="tool-icon">🌱</span>
+                <span class="tool-label">เมล็ด</span>
+                <span id="seed-count-badge" class="tool-sub">เลือก</span>
+            </button>
+            <button class="tool-btn" data-tool="water">
+                <span class="tool-icon">🚿</span>
+                <span class="tool-label">รดน้ำ</span>
+                <span id="water-lv" class="tool-sub">Lv.1</span>
+            </button>
+            <button class="tool-btn" data-tool="harvest">
+                <span class="tool-icon">🧺</span>
+                <span class="tool-label">เก็บเกี่ยว</span>
+                <span class="tool-sub">0 พลัง</span>
+            </button>
+            <button class="tool-btn" id="open-bag-btn" data-tool="bag">
+                <span class="tool-icon">🎒</span>
+                <span class="tool-label">กระเป๋า</span>
+                <span id="bag-count-badge" class="tool-sub">0 ชิ้น</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- ======================================================================
+         4. MODAL: ร้านค้าหมู่บ้าน (SHOP)
+         ====================================================================== -->
+    <div id="shop-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">🏪 ร้านค้าประจำหมู่บ้าน</div>
+                <button class="close-modal-btn" data-close="shop-modal">✕</button>
+            </div>
+            <div class="modal-tabs">
+                <button class="tab-btn active" data-shoptab="seeds">🌱 เมล็ดพันธุ์</button>
+                <button class="tab-btn" data-shoptab="upgrades">🔨 อัปเกรด & ยา</button>
+            </div>
+            <div id="shop-body" class="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         5. MODAL: กระเป๋าผลผลิต & ขายของ (INVENTORY)
+         ====================================================================== -->
+    <div id="bag-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">🎒 กระเป๋าผลผลิต (ขายได้ทันที)</div>
+                <button class="close-modal-btn" data-close="bag-modal">✕</button>
+            </div>
+            <div id="bag-body" class="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         6. MODAL: หมู่บ้านและชาวบ้าน (TOWN & QUESTS)
+         ====================================================================== -->
+    <div id="town-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">🏘️ จัตุรัสหมู่บ้านสุขใจ</div>
+                <button class="close-modal-btn" data-close="town-modal">✕</button>
+            </div>
+            <div id="town-body" class="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         7. MODAL: ตั้งค่า & รีเซ็ตเซฟ (SETTINGS)
+         ====================================================================== -->
+    <div id="settings-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">⚙️ ข้อมูลฟาร์มและการบันทึก</div>
+                <button class="close-modal-btn" data-close="settings-modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="item-card" style="flex-direction: column; align-items: flex-start;">
+                    <div class="item-name">📖 วิธีเล่นฟาร์มสุขใจ</div>
+                    <div class="item-desc" style="margin-top: 4px; line-height: 1.55;">
+                        1. ใช้ <b>จอบ</b> พรวนดินบนแปลงผัก<br>
+                        2. เลือก <b>เมล็ด</b> และเลือกชนิดผักที่ต้องการปลูก<br>
+                        3. ใช้ <b>บัวรดน้ำ</b> รดดินให้ชุ่ม (ดินจะเปลี่ยนเป็นสีเข้ม) พืชจะเติบโตเมื่อกด <b>เข้านอน</b><br>
+                        4. เมื่อผักโตเต็มที่ ใช้ <b>เก็บเกี่ยว</b> แล้วนำไปขายในกระเป๋าหรือโยนใส่กล่องส่งของสีแดงข้างบ้าน!<br>
+                        5. แวะไปคุยกับ <b>ชาวบ้าน</b> ทุกวันเพื่อรับเควสต์และเพิ่มหัวใจความสนิท
+                    </div>
+                </div>
+                <div class="item-card">
+                    <div class="item-info">
+                        <div class="item-emoji">💾</div>
+                        <div>
+                            <div class="item-name">ระบบบันทึกอัตโนมัติ (Auto-Save)</div>
+                            <div class="item-desc">ความคืบหน้าทั้งหมดถูกบันทึกในเครื่องอัตโนมัติ</div>
+                        </div>
+                    </div>
+                </div>
+                <button id="reset-save-btn" style="background: #ef4444; color: #fff; border: none; border-radius: 14px; padding: 12px; font-family: 'Prompt'; font-weight: 700; cursor: pointer;">
+                    🗑️ ล้างข้อมูลเซฟและเริ่มเล่นใหม่ทั้งหมด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         8. หน้าจอสรุปผลเมื่อเข้านอน (SLEEP SUMMARY)
+         ====================================================================== -->
+    <div id="sleep-overlay" class="hidden">
+        <div class="sleep-box">
+            <div style="font-size: 3rem; margin-bottom: 8px;">🌙✨</div>
+            <h2 id="sleep-title" style="font-size: 1.3rem; color: #fde047; margin-bottom: 8px;">หลับฝันดีนะชาวไร่...</h2>
+            <p id="sleep-summary-text" style="font-size: 0.88rem; color: #cbd5e1; line-height: 1.6;"></p>
+            <button id="wake-up-btn" class="next-day-btn">☀️ ตื่นเช้าวันใหม่</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * ฟาร์มสุขใจ (HAPPY VALLEY FARM) - GAME ENGINE
+ * ============================================================================
+ */
+(function() {
+    // ------------------------------------------------------------------------
+    // 1. ระบบเสียงสังเคราะห์ (Web Audio API - ไม่ต้องพึ่งไฟล์เสียงภายนอก)
+    // ------------------------------------------------------------------------
+    class SoundManager {
+        constructor() {
+            this.ctx = null;
+            this.enabled = localStorage.getItem('hv_sound') !== 'false';
+        }
+        init() {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        }
+        toggle() {
+            this.enabled = !this.enabled;
+            localStorage.setItem('hv_sound', this.enabled);
+            if (this.enabled) { this.init(); this.tone(523.25, 'sine', 0.1, 0.12); }
+            return this.enabled;
+        }
+        tone(freq, type = 'sine', dur = 0.12, vol = 0.12) {
+            if (!this.enabled) return;
+            try {
+                this.init();
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + dur);
+            } catch (e) {}
+        }
+        playDig() { this.tone(140, 'triangle', 0.1, 0.16); }
+        playPlant() { this.tone(420, 'sine', 0.09, 0.12); setTimeout(() => this.tone(560, 'sine', 0.09, 0.12), 50); }
+        playWater() { this.tone(680, 'sine', 0.08, 0.1); setTimeout(() => this.tone(820, 'sine', 0.1, 0.1), 60); }
+        playHarvest() {
+            this.tone(523.25, 'sine', 0.1, 0.14);
+            setTimeout(() => this.tone(659.25, 'sine', 0.1, 0.14), 65);
+            setTimeout(() => this.tone(783.99, 'sine', 0.16, 0.15), 130);
+        }
+        playCoin() {
+            this.tone(987.77, 'sine', 0.08, 0.14);
+            setTimeout(() => this.tone(1318.51, 'sine', 0.22, 0.14), 75);
+        }
+        playError() { this.tone(190, 'sawtooth', 0.16, 0.1); }
+    }
+    const sfx = new SoundManager();
+
+    // ------------------------------------------------------------------------
+    // 2. ข้อมูลพืชผล ฤดูกาล และชาวบ้าน (Game Database)
+    // ------------------------------------------------------------------------
+    const SEASONS = [
+        { id: 'spring', name: 'ฤดูใบไม้ผลิ', icon: '🌸', bg: '#7ec850' },
+        { id: 'summer', name: 'ฤดูร้อน', icon: '🌻', bg: '#52b788' },
+        { id: 'autumn', name: 'ฤดูใบไม้ร่วง', icon: '🍁', bg: '#e09f3e' },
+        { id: 'winter', name: 'ฤดูหนาว', icon: '❄️', bg: '#a2d2ff' }
+    ];
+
+    const CROPS = {
+        turnip: {
+            id: 'turnip',
+            name: 'หัวไชเท้าขาว',
+            seedIcon: '🌱',
+            sproutIcon: '🌿',
+            ripeIcon: '🥬',
+            seedPrice: 20,
+            sellPrice: 45,
+            daysToGrow: 2,
+            desc: 'โตไวใน 2 วัน ราคาประหยัด เหมาะสำหรับเริ่มต้น'
+        },
+        tomato: {
+            id: 'tomato',
+            name: 'มะเขือเทศฉ่ำ',
+            seedIcon: '🌱',
+            sproutIcon: '🌿',
+            ripeIcon: '🍅',
+            seedPrice: 40,
+            sellPrice: 95,
+            daysToGrow: 3,
+            desc: 'โตใน 3 วัน สีแดงสด เป็นที่ชื่นชอบของชาวบ้าน'
+        },
+        corn: {
+            id: 'corn',
+            name: 'ข้าวโพดหวาน',
+            seedIcon: '🌱',
+            sproutIcon: '🌾',
+            ripeIcon: '🌽',
+            seedPrice: 60,
+            sellPrice: 145,
+            daysToGrow: 4,
+            desc: 'โตใน 4 วัน ฝักใหญ่สีทอง ขายได้ราคาดี'
+        },
+        strawberry: {
+            id: 'strawberry',
+            name: 'สตรอว์เบอร์รี',
+            seedIcon: '🌱',
+            sproutIcon: '🌿',
+            ripeIcon: '🍓',
+            seedPrice: 90,
+            sellPrice: 220,
+            daysToGrow: 4,
+            desc: 'ผลไม้ยอดฮิต หวานหอม กำไรงาม'
+        },
+        golden_pumpkin: {
+            id: 'golden_pumpkin',
+            name: 'ฟักทองทองคำ',
+            seedIcon: '🌱',
+            sproutIcon: '🌿',
+            ripeIcon: '🎃',
+            seedPrice: 150,
+            sellPrice: 420,
+            daysToGrow: 5,
+            desc: 'พืชระดับตำนาน ใช้เวลา 5 วัน แต่ขายได้ราคาสูงลิ่ว!'
+        }
+    };
+
+    const NPCS = [
+        {
+            id: 'carpenter',
+            name: 'ลุงไม้ (ช่างไม้)',
+            avatar: '👷‍♂️',
+            quotes: [
+                'อากาศดีแบบนี้ เหมาะกับการขยายฟาร์มจริงๆ นะเจ้าหนู!',
+                'ดินที่รดน้ำชุ่มชื้นจะช่วยให้พืชเติบโตแข็งแรงทุกวันเลยล่ะ',
+                'ขยันขันแข็งแบบนี้ อีกไม่นานฟาร์มของเธอต้องโด่งดังแน่!'
+            ]
+        },
+        {
+            id: 'florist',
+            name: 'พี่มะลิ (แม่ค้าเมล็ดพันธุ์)',
+            avatar: '👩‍🌾',
+            quotes: [
+                'ยินดีต้อนรับจ้า! เมล็ดพันธุ์ร้านพี่คัดพิเศษทุกซองเลยนะ',
+                'ถ้าเหนื่อยก็แวะซื้อน้ำยาชูกำลังที่ร้านค้าได้เสมอนะจ๊ะ',
+                'ขอบคุณที่ช่วยดูแลผืนดินให้กลับมาเขียวขจีอีกครั้ง!'
+            ]
+        },
+        {
+            id: 'gourmet',
+            name: 'คุณชายชิม (นักชิมประจำเมือง)',
+            avatar: '👨‍🍳',
+            quotes: [
+                'อื้มม~ กลิ่นผักสดใหม่จากฟาร์มของเธอนี่มันหอมจริงๆ!',
+                'วัตถุดิบที่ปลูกด้วยความรัก ย่อมอร่อยกว่าสิ่งใดในโลก',
+                'ถ้ามีผลผลิตสดๆ อย่าลืมแวะมาดูเควสต์ของฉันนะ ฉันจ่ายไม่อั้น!'
+            ]
+        }
+    ];
+
+    // ------------------------------------------------------------------------
+    // 3. สถานะเกมและการบันทึกเซฟ (Game State & Auto-Save)
+    // ------------------------------------------------------------------------
+    const SAVE_KEY = 'happy_valley_farm_save_v1';
+
+    function createDefaultState() {
+        const gridSize = 4; // เริ่มต้น 4x4 ช่อง
+        const plots = [];
+        for (let r = 0; r < gridSize; r++) {
+            for (let c = 0; c < gridSize; c++) {
+                plots.push({
+                    r, c,
+                    tilled: false,
+                    watered: false,
+                    cropId: null,
+                    daysGrown: 0,
+                    weed: (r + c) % 5 === 0 // มีวัชพืชเล็กน้อยให้ถอนเล่นช่วงแรก
+                });
+            }
+        }
+
+        return {
+            day: 1,
+            seasonIdx: 0,
+            gold: 300,
+            stamina: 100,
+            maxStamina: 100,
+            gridSize: gridSize,
+            plots: plots,
+            tools: {
+                hoeLv: 1,   // Lv.1 = 1 ช่อง, Lv.2 = 2x2 (4 ช่อง)
+                waterLv: 1  // Lv.1 = 1 ช่อง, Lv.2 = 2x2 (4 ช่อง)
+            },
+            seeds: {
+                turnip: 4,
+                tomato: 2,
+                corn: 0,
+                strawberry: 0,
+                golden_pumpkin: 0
+            },
+            bag: {
+                turnip: 0,
+                tomato: 0,
+                corn: 0,
+                strawberry: 0,
+                golden_pumpkin: 0
+            },
+            shippingBoxGold: 0,
+            npcHearts: {
+                carpenter: 1,
+                florist: 1,
+                gourmet: 1
+            },
+            talkedToday: {
+                carpenter: false,
+                florist: false,
+                gourmet: false
+            },
+            dailyQuests: generateDailyQuests(1)
+        };
+    }
+
+    function generateDailyQuests(dayNum) {
+        const cropKeys = Object.keys(CROPS);
+        // ปลดล็อกชนิดผักตามจำนวนวัน
+        const availableKeys = dayNum < 3 ? ['turnip', 'tomato'] :
+                              dayNum < 6 ? ['turnip', 'tomato', 'corn'] : cropKeys;
+
+        return NPCS.map((npc, idx) => {
+            const cropId = availableKeys[(dayNum + idx) % availableKeys.length];
+            const amount = 2 + ((dayNum + idx) % 2); // 2 หรือ 3 ชิ้น
+            const rewardGold = Math.round(CROPS[cropId].sellPrice * amount * 1.45);
+            return {
+                npcId: npc.id,
+                cropId,
+                amount,
+                rewardGold,
+                completed: false
+            };
+        });
+    }
+
+    let state = loadGame();
+    let currentTool = 'hoe';
+    let selectedSeedId = 'turnip';
+    let currentShopTab = 'seeds';
+
+    function loadGame() {
+        try {
+            const raw = localStorage.getItem(SAVE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.plots)) return parsed;
+            }
+        } catch (e) {}
+        return createDefaultState();
+    }
+
+    function saveGame() {
+        try {
+            localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        } catch (e) {}
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. ระบบเอฟเฟกต์อนุภาคและตัวเลขลอย (Particles & Floating Text)
+    // ------------------------------------------------------------------------
+    let particles = [];
+    let floatingTexts = [];
+
+    function spawnParticles(x, y, color, count = 8) {
+        for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+            const speed = 1.2 + Math.random() * 2.5;
+            particles.push({
+                x, y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - 1.5,
+                size: 3 + Math.random() * 3,
+                color,
+                life: 1.0
+            });
+        }
+    }
+
+    function spawnFloatingText(x, y, text, color = '#fde047') {
+        floatingTexts.push({ x, y, text, color, life: 1.0 });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+        const el = document.getElementById('toast-banner');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. การวาดกราฟิกฟาร์มบน HTML5 Canvas (Retina Sharpness)
+    // ------------------------------------------------------------------------
+    const canvas = document.getElementById('farm-canvas');
+    const ctx = canvas.getContext('2d');
+    let layoutMetrics = { tileSize: 64, startX: 0, startY: 0, shipBox: { x: 0, y: 0, w: 56, h: 48 } };
+
+    function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        computeLayout(rect.width, rect.height);
+    }
+
+    function computeLayout(w, h) {
+        const grid = state.gridSize;
+        const maxBoardW = w - 36;
+        const maxBoardH = h - 155; // เว้นพื้นที่ด้านบนให้บ้านน้อยและกล่องส่งของ
+        const tileSize = Math.floor(Math.min(maxBoardW / grid, maxBoardH / grid, 78));
+        const boardW = tileSize * grid;
+        const boardH = tileSize * grid;
+
+        const startX = Math.floor((w - boardW) / 2);
+        const startY = Math.floor((h - boardH) / 2 + 48);
+
+        layoutMetrics = {
+            width: w,
+            height: h,
+            tileSize,
+            boardW,
+            boardH,
+            startX,
+            startY,
+            shipBox: {
+                x: startX + boardW - 58,
+                y: startY - 62,
+                w: 54,
+                h: 46
+            }
+        };
+    }
+
+    function renderLoop() {
+        const { width, height, tileSize, boardW, boardH, startX, startY, shipBox } = layoutMetrics;
+        if (!width) { requestAnimationFrame(renderLoop); return; }
+
+        ctx.clearRect(0, 0, width, height);
+
+        // 1. วาดลวดลายทุ่งหญ้าพื้นหลัง
+        const season = SEASONS[state.seasonIdx];
+        ctx.fillStyle = season.bg;
+        ctx.fillRect(0, 0, width, height);
+
+        // จุดตกแต่งทุ่งหญ้า / ดอกไม้ / หิมะ
+        ctx.fillStyle = season.id === 'winter' ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.22)';
+        for (let i = 0; i < 18; i++) {
+            const gx = ((i * 73) % (width - 20)) + 10;
+            const gy = ((i * 97) % (height - 20)) + 10;
+            ctx.beginPath();
+            ctx.arc(gx, gy, 3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // 2. วาดบ้านชาวไร่หลังน้อยด้านบนซ้ายของแปลง
+        const houseX = startX + 8;
+        const houseY = startY - 76;
+        // ตัวบ้าน
+        ctx.fillStyle = '#fef3c7';
+        ctx.strokeStyle = '#5c3a21';
+        ctx.lineWidth = 2.5;
+        roundRect(ctx, houseX, houseY + 24, 72, 42, 6, true, true);
+        // หลังคาบ้าน
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.moveTo(houseX - 8, houseY + 26);
+        ctx.lineTo(houseX + 36, houseY);
+        ctx.lineTo(houseX + 80, houseY + 26);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // ประตูบ้าน
+        ctx.fillStyle = '#8b5a2b';
+        roundRect(ctx, houseX + 27, houseY + 40, 18, 26, 3, true, true);
+        // ป้ายชื่อฟาร์ม
+        ctx.fillStyle = '#5c3a21';
+        ctx.font = '700 11px Prompt, sans-serif';
+        ctx.fillText('🏡 บ้านไร่สุขใจ', houseX + 86, houseY + 42);
+
+        // 3. วาดกล่องส่งของ (Shipping Box) ข้างบ้าน
+        ctx.fillStyle = '#b91c1c';
+        ctx.strokeStyle = '#450a0a';
+        ctx.lineWidth = 2.5;
+        roundRect(ctx, shipBox.x, shipBox.y, shipBox.w, shipBox.h, 8, true, true);
+        // ฝากล่องสีทอง
+        ctx.fillStyle = '#fbbf24';
+        roundRect(ctx, shipBox.x - 2, shipBox.y - 4, shipBox.w + 4, 12, 4, true, true);
+        ctx.font = '18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('📦', shipBox.x + shipBox.w / 2, shipBox.y + 30);
+        ctx.fillStyle = '#fff';
+        ctx.font = '700 10px Prompt, sans-serif';
+        ctx.fillText('กล่องขาย', shipBox.x + shipBox.w / 2, shipBox.y + 42);
+
+        // 4. วาดกรอบรั้วไม้รอบแปลงผัก
+        ctx.fillStyle = '#a47148';
+        ctx.strokeStyle = '#5c3a21';
+        ctx.lineWidth = 3;
+        roundRect(ctx, startX - 8, startY - 8, boardW + 16, boardH + 16, 14, true, true);
+
+        // 5. วาดช่องแปลงผักแต่ละช่อง
+        const now = Date.now() / 400;
+        state.plots.forEach(plot => {
+            const px = startX + plot.c * tileSize;
+            const py = startY + plot.r * tileSize;
+            const pad = 3;
+
+            // สีพื้นดินตามสถานะ (ยังไม่ขุด / ขุดแล้ว / รดน้ำแล้ว)
+            if (!plot.tilled) {
+                ctx.fillStyle = season.id === 'winter' ? '#e0f2fe' : '#8ac926';
+            } else if (plot.watered) {
+                ctx.fillStyle = '#4a2c18'; // ดินเปียกสีน้ำตาลเข้ม
+            } else {
+                ctx.fillStyle = '#9c6644'; // ดินแห้งสีน้ำตาลอ่อน
+            }
+
+            ctx.strokeStyle = 'rgba(59, 38, 21, 0.35)';
+            ctx.lineWidth = 1.5;
+            roundRect(ctx, px + pad, py + pad, tileSize - pad * 2, tileSize - pad * 2, 10, true, true);
+
+            // ร่องดินเมื่อพรวนแล้ว
+            if (plot.tilled) {
+                ctx.strokeStyle = plot.watered ? 'rgba(255,255,255,0.12)' : 'rgba(59,38,21,0.22)';
+                ctx.lineWidth = 2;
+                for (let line = 1; line <= 3; line++) {
+                    const ly = py + (tileSize / 4) * line;
+                    ctx.beginPath();
+                    ctx.moveTo(px + 10, ly);
+                    ctx.lineTo(px + tileSize - 10, ly);
+                    ctx.stroke();
+                }
+            }
+
+            // วาดวัชพืชหรือพืชผล
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const cx = px + tileSize / 2;
+            const cy = py + tileSize / 2;
+
+            if (plot.weed) {
+                ctx.font = `${Math.floor(tileSize * 0.48)}px sans-serif`;
+                ctx.fillText(' weeds' === '' ? '' : '🌿', cx, cy);
+            } else if (plot.cropId) {
+                const crop = CROPS[plot.cropId];
+                const isRipe = plot.daysGrown >= crop.daysToGrow;
+                let icon = crop.seedIcon;
+                let scale = 0.42;
+
+                if (isRipe) {
+                    icon = crop.ripeIcon;
+                    scale = 0.62 + Math.sin(now + plot.r + plot.c) * 0.04; // เด้งดึ๋งเบาๆ เมื่อพร้อมเก็บ
+                } else if (plot.daysGrown >= 1) {
+                    icon = crop.sproutIcon;
+                    scale = 0.50;
+                }
+
+                ctx.font = `${Math.floor(tileSize * scale)}px sans-serif`;
+                ctx.fillText(icon, cx, cy - 2);
+
+                // แถบความคืบหน้าการเติบโตเล็กๆ ด้านล่างช่อง
+                if (!isRipe) {
+                    const ratio = Math.min(1, plot.daysGrown / crop.daysToGrow);
+                    const barW = tileSize - 18;
+                    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+                    roundRect(ctx, px + 9, py + tileSize - 11, barW, 5, 3, true, false);
+                    ctx.fillStyle = '#fde047';
+                    roundRect(ctx, px + 9, py + tileSize - 11, barW * ratio, 5, 3, true, false);
+                } else {
+                    // ประกายวิบวับเมื่อโตเต็มที่
+                    ctx.font = '12px sans-serif';
+                    ctx.fillText('✨', px + tileSize - 13, py + 14);
+                }
+            }
+        });
+
+        // 6. วาดอนุภาค (Particles)
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.12;
+            p.life -= 0.035;
+            if (p.life <= 0) {
+                particles.splice(i, 1);
+                continue;
+            }
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // 7. วาดตัวเลขแจ้งเตือนลอยขึ้น (Floating Text)
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+            const ft = floatingTexts[i];
+            ft.y -= 0.8;
+            ft.life -= 0.022;
+            if (ft.life <= 0) {
+                floatingTexts.splice(i, 1);
+                continue;
+            }
+            ctx.globalAlpha = ft.life;
+            ctx.font = '700 14px Prompt, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.strokeStyle = '#2c1e12';
+            ctx.lineWidth = 3;
+            ctx.strokeText(ft.text, ft.x, ft.y);
+            ctx.fillStyle = ft.color;
+            ctx.fillText(ft.text, ft.x, ft.y);
+        }
+        ctx.globalAlpha = 1;
+
+        requestAnimationFrame(renderLoop);
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+        if (fill) ctx.fill();
+        if (stroke) ctx.stroke();
+    }
+
+    // ------------------------------------------------------------------------
+    // 6. การโต้ตอบบนแปลงผักและกล่องส่งของ (Touch / Tap Handler)
+    // ------------------------------------------------------------------------
+    canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        sfx.init();
+
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        // 1. ตรวจสอบการแตะที่กล่องส่งของ (Shipping Box) -> ขายผลผลิตทั้งหมดในกระเป๋าทันที
+        const sb = layoutMetrics.shipBox;
+        if (x >= sb.x - 6 && x <= sb.x + sb.w + 6 && y >= sb.y - 6 && y <= sb.y + sb.h + 6) {
+            shipAllFromBag(sb.x + sb.w / 2, sb.y);
+            return;
+        }
+
+        // 2. ตรวจสอบการแตะบนช่องแปลงผัก
+        const { tileSize, startX, startY } = layoutMetrics;
+        const col = Math.floor((x - startX) / tileSize);
+        const row = Math.floor((y - startY) / tileSize);
+
+        if (row < 0 || row >= state.gridSize || col < 0 || col >= state.gridSize) return;
+
+        handlePlotAction(row, col);
+    });
+
+    function getAffectedPlots(row, col, level) {
+        const targets = [];
+        const span = level >= 2 ? 2 : 1; // Lv.2 ทำงานเป็นพื้นที่ 2x2 (4 ช่อง)
+        for (let r = row; r < Math.min(state.gridSize, row + span); r++) {
+            for (let c = col; c < Math.min(state.gridSize, col + span); c++) {
+                const p = state.plots.find(item => item.r === r && item.c === c);
+                if (p) targets.push(p);
+            }
+        }
+        return targets;
+    }
+
+    function handlePlotAction(row, col) {
+        const { tileSize, startX, startY } = layoutMetrics;
+        const centerPlot = state.plots.find(p => p.r === row && p.c === col);
+        if (!centerPlot) return;
+
+        const fx = startX + col * tileSize + tileSize / 2;
+        const fy = startY + row * tileSize + tileSize / 2;
+
+        // กรณีเก็บเกี่ยว: ถ้าช่องที่แตะมีผักโตเต็มที่ หรือมีวัชพืช ให้เก็บได้ทันทีแม้ถือเครื่องมืออื่นอยู่!
+        if (centerPlot.cropId && centerPlot.daysGrown >= CROPS[centerPlot.cropId].daysToGrow) {
+            harvestPlot(centerPlot, fx, fy);
+            return;
+        }
+
+        if (currentTool === 'hoe') {
+            if (state.stamina < 2) {
+                sfx.playError();
+                showToast('พลังงานหมดแล้ว! กด "เข้านอน" หรือดื่มยาชูกำลัง');
+                return;
+            }
+            const targets = getAffectedPlots(row, col, state.tools.hoeLv);
+            let didWork = false;
+            targets.forEach(p => {
+                if (p.weed) {
+                    p.weed = false;
+                    didWork = true;
+                } else if (!p.tilled) {
+                    p.tilled = true;
+                    didWork = true;
+                }
+            });
+
+            if (didWork) {
+                state.stamina = Math.max(0, state.stamina - 2);
+                sfx.playDig();
+                spawnParticles(fx, fy, '#7f4f24', 10);
+                spawnFloatingText(fx, fy - 10, '-2 ⚡', '#fca5a5');
+                updateUI();
+                saveGame();
+            } else {
+                showToast('ดินช่องนี้พรวนเรียบร้อยแล้ว');
+            }
+        }
+        else if (currentTool === 'seed') {
+            if (centerPlot.weed) {
+                sfx.playError();
+                showToast('ต้องใช้จอบถอนวัชพืชก่อนปลูกนะ!');
+                return;
+            }
+            if (!centerPlot.tilled) {
+                sfx.playError();
+                showToast('ต้องใช้จอบพรวนดินก่อนหว่านเมล็ด!');
+                return;
+            }
+            if (centerPlot.cropId) {
+                showToast('ช่องนี้มีพืชปลูกอยู่แล้ว');
+                return;
+            }
+            const count = state.seeds[selectedSeedId] || 0;
+            if (count <= 0) {
+                sfx.playError();
+                showToast(`เมล็ด${CROPS[selectedSeedId].name}หมดแล้ว! ซื้อเพิ่มได้ที่ร้านค้า`);
+                return;
+            }
+
+            state.seeds[selectedSeedId]--;
+            centerPlot.cropId = selectedSeedId;
+            centerPlot.daysGrown = 0;
+            sfx.playPlant();
+            spawnParticles(fx, fy, '#8ac926', 8);
+            spawnFloatingText(fx, fy - 10, `ปลูก${CROPS[selectedSeedId].name}`, '#bef264');
+            renderSeedSelector();
+            updateUI();
+            saveGame();
+        }
+        else if (currentTool === 'water') {
+            if (state.stamina < 2) {
+                sfx.playError();
+                showToast('พลังงานไม่พอ! กดเข้านอนเพื่อพักผ่อน');
+                return;
+            }
+            const targets = getAffectedPlots(row, col, state.tools.waterLv);
+            let didWater = false;
+            targets.forEach(p => {
+                if (p.tilled && !p.watered) {
+                    p.watered = true;
+                    didWater = true;
+                }
+            });
+
+            if (didWater) {
+                state.stamina = Math.max(0, state.stamina - 2);
+                sfx.playWater();
+                spawnParticles(fx, fy, '#38bdf8', 12);
+                spawnFloatingText(fx, fy - 10, 'รดน้ำชุ่มฉ่ำ 💧', '#7dd3fc');
+                updateUI();
+                saveGame();
+            } else if (!centerPlot.tilled) {
+                sfx.playError();
+                showToast('พรวนดินก่อนรดน้ำนะ!');
+            } else {
+                showToast('ดินช่องนี้ชุ่มน้ำอยู่แล้ว');
+            }
+        }
+        else if (currentTool === 'harvest') {
+            if (centerPlot.weed) {
+                centerPlot.weed = false;
+                sfx.playDig();
+                spawnParticles(fx, fy, '#4ade80', 8);
+                showToast('ถอนวัชพืชเรียบร้อย!');
+                saveGame();
+            } else if (centerPlot.cropId) {
+                const crop = CROPS[centerPlot.cropId];
+                if (centerPlot.daysGrown >= crop.daysToGrow) {
+                    harvestPlot(centerPlot, fx, fy);
+                } else {
+                    const left = crop.daysToGrow - centerPlot.daysGrown;
+                    showToast(`${crop.name} ยังไม่โต (รออีก ${left} วัน)`);
+                }
+            } else {
+                showToast('ยังไม่มีผลผลิตให้เก็บเกี่ยว');
+            }
+        }
+    }
+
+    function harvestPlot(plot, fx, fy) {
+        const crop = CROPS[plot.cropId];
+        state.bag[plot.cropId] = (state.bag[plot.cropId] || 0) + 1;
+        plot.cropId = null;
+        plot.daysGrown = 0;
+        plot.watered = false;
+
+        sfx.playHarvest();
+        spawnParticles(fx, fy, '#fde047', 14);
+        spawnFloatingText(fx, fy - 12, `+1 ${crop.ripeIcon}`, '#fde047');
+        showToast(`เก็บเกี่ยว ${crop.name} เข้ากระเป๋าแล้ว!`);
+        updateUI();
+        saveGame();
+    }
+
+    function shipAllFromBag(fx, fy) {
+        let totalEarn = 0;
+        let totalItems = 0;
+        Object.keys(state.bag).forEach(cropId => {
+            const qty = state.bag[cropId] || 0;
+            if (qty > 0) {
+                totalEarn += qty * CROPS[cropId].sellPrice;
+                totalItems += qty;
+                state.bag[cropId] = 0;
+            }
+        });
+
+        if (totalItems === 0) {
+            showToast('กระเป๋าว่างเปล่า เก็บเกี่ยวผักแล้วมาใส่กล่องขายนะ!');
+            return;
+        }
+
+        state.shippingBoxGold += totalEarn;
+        sfx.playCoin();
+        spawnParticles(fx, fy, '#fbbf24', 14);
+        spawnFloatingText(fx, fy - 10, `ใส่กล่อง +${totalEarn} G`, '#fde047');
+        showToast(`นำผัก ${totalItems} ชิ้นใส่กล่องส่งของแล้ว (รับเงินตอนเช้า)`);
+        updateUI();
+        saveGame();
+    }
+
+    // ------------------------------------------------------------------------
+    // 7. ระบบเข้านอนและขึ้นวันใหม่ (Day / Season Progression)
+    // ------------------------------------------------------------------------
+    document.getElementById('sleep-btn').addEventListener('pointerdown', () => {
+        sfx.init();
+        let grownCount = 0;
+        let ripeCount = 0;
+
+        // ประมวลผลการเติบโตของพืชในแปลง
+        state.plots.forEach(plot => {
+            if (plot.cropId && plot.watered) {
+                plot.daysGrown++;
+                grownCount++;
+                if (plot.daysGrown >= CROPS[plot.cropId].daysToGrow) {
+                    ripeCount++;
+                }
+            }
+            // รีเซ็ตสถานะน้ำในวันใหม่
+            plot.watered = false;
+            // โอกาสสุ่มเกิดวัชพืชเล็กน้อยบนช่องว่าง
+            if (!plot.tilled && !plot.cropId && !plot.weed && Math.random() < 0.08) {
+                plot.weed = true;
+            }
+        });
+
+        // รับเงินจากกล่องส่งของ
+        const earnedFromBox = state.shippingBoxGold;
+        state.gold += earnedFromBox;
+        state.shippingBoxGold = 0;
+
+        // ข้ามวันและเปลี่ยนฤดูกาลทุกๆ 7 วัน
+        state.day++;
+        if ((state.day - 1) % 7 === 0) {
+            state.seasonIdx = (state.seasonIdx + 1) % SEASONS.length;
+        }
+
+        // ฟื้นฟูพลังงานเต็ม 100% และรีเซ็ตการคุย/เควสต์ประจำวัน
+        state.stamina = state.maxStamina;
+        state.talkedToday = { carpenter: false, florist: false, gourmet: false };
+        state.dailyQuests = generateDailyQuests(state.day);
+
+        saveGame();
+        updateUI();
+
+        const season = SEASONS[state.seasonIdx];
+        const dayInSeason = ((state.day - 1) % 7) + 1;
+        document.getElementById('sleep-title').textContent = `เข้าสู่ ${season.name} วันที่ ${dayInSeason}`;
+        document.getElementById('sleep-summary-text').innerHTML = `
+            ⚡ พลังงานฟื้นฟูเต็ม <b>100%</b> แล้ว<br>
+            💰 รายได้จากกล่องส่งของ: <b style="color:#fde047;">+${earnedFromBox} G</b><br>
+            🌱 พืชที่เติบโตเมื่อคืน: <b>${grownCount} ต้น</b> ${ripeCount > 0 ? `(พร้อมเก็บเกี่ยว ${ripeCount} ต้น!)` : ''}<br>
+            📜 มีเควสต์ใหม่จากชาวบ้านรอคุณอยู่!
+        `;
+        document.getElementById('sleep-overlay').classList.remove('hidden');
+        sfx.playHarvest();
+    });
+
+    document.getElementById('wake-up-btn').addEventListener('pointerdown', () => {
+        document.getElementById('sleep-overlay').classList.add('hidden');
+        sfx.playCoin();
+    });
+
+    // ------------------------------------------------------------------------
+    // 8. ระบบร้านค้า กระเป๋า และชาวบ้าน (Modals Rendering)
+    // ------------------------------------------------------------------------
+    function renderShop() {
+        const body = document.getElementById('shop-body');
+        body.innerHTML = '';
+
+        if (currentShopTab === 'seeds') {
+            Object.values(CROPS).forEach(crop => {
+                const owned = state.seeds[crop.id] || 0;
+                const canAfford = state.gold >= crop.seedPrice;
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.innerHTML = `
+                    <div class="item-info">
+                        <div class="item-emoji">${crop.ripeIcon}</div>
+                        <div>
+                            <div class="item-name">เมล็ด${crop.name} <span style="font-size:0.74rem; color:#059669;">(มี ${owned})</span></div>
+                            <div class="item-desc">โตใน ${crop.daysToGrow} วัน • ขายได้ ${crop.sellPrice} G</div>
+                        </div>
+                    </div>
+                    <button class="buy-btn" ${canAfford ? '' : 'disabled'}>ซื้อ ${crop.seedPrice} G</button>
+                `;
+                card.querySelector('.buy-btn').addEventListener('pointerdown', () => {
+                    if (state.gold >= crop.seedPrice) {
+                        state.gold -= crop.seedPrice;
+                        state.seeds[crop.id] = (state.seeds[crop.id] || 0) + 1;
+                        selectedSeedId = crop.id;
+                        sfx.playCoin();
+                        updateUI();
+                        renderSeedSelector();
+                        renderShop();
+                        saveGame();
+                    }
+                });
+                body.appendChild(card);
+            });
+        } else {
+            // 1. น้ำยาชูกำลัง
+            const potionCost = 50;
+            const pCard = document.createElement('div');
+            pCard.className = 'item-card';
+            pCard.innerHTML = `
+                <div class="item-info">
+                    <div class="item-emoji">🧪</div>
+                    <div>
+                        <div class="item-name">น้ำยาชูกำลัง (+50 ⚡)</div>
+                        <div class="item-desc">ดื่มทันทีเพื่อฟื้นฟูพลังงานทำงานต่อ</div>
+                    </div>
+                </div>
+                <button class="buy-btn" ${state.gold >= potionCost && state.stamina < state.maxStamina ? '' : 'disabled'}>ดื่ม ${potionCost} G</button>
+            `;
+            pCard.querySelector('.buy-btn').addEventListener('pointerdown', () => {
+                if (state.gold >= potionCost && state.stamina < state.maxStamina) {
+                    state.gold -= potionCost;
+                    state.stamina = Math.min(state.maxStamina, state.stamina + 50);
+                    sfx.playHarvest();
+                    showToast('ฟื้นฟูพลังงาน +50 หน่วย!');
+                    updateUI();
+                    renderShop();
+                    saveGame();
+                }
+            });
+            body.appendChild(pCard);
+
+            // 2. อัปเกรดจอบ Lv.2
+            const hoeCost = 250;
+            const hoeDone = state.tools.hoeLv >= 2;
+            const hCard = document.createElement('div');
+            hCard.className = 'item-card';
+            hCard.innerHTML = `
+                <div class="item-info">
+                    <div class="item-emoji">⛏️</div>
+                    <div>
+                        <div class="item-name">อัปเกรดจอบทองแดง (Lv.2)</div>
+                        <div class="item-desc">พรวนดินทีเดียวกว้าง 2x2 (4 ช่องพร้อมกัน!)</div>
+                    </div>
+                </div>
+                <button class="buy-btn" ${!hoeDone && state.gold >= hoeCost ? '' : 'disabled'}>
+                    ${hoeDone ? 'อัปเกรดแล้ว ✓' : `${hoeCost} G`}
+                </button>
+            `;
+            hCard.querySelector('.buy-btn').addEventListener('pointerdown', () => {
+                if (!hoeDone && state.gold >= hoeCost) {
+                    state.gold -= hoeCost;
+                    state.tools.hoeLv = 2;
+                    sfx.playCoin();
+                    showToast('อัปเกรดจอบ Lv.2 สำเร็จ!');
+                    updateUI();
+                    renderShop();
+                    saveGame();
+                }
+            });
+            body.appendChild(hCard);
+
+            // 3. อัปเกรดบัวรดน้ำ Lv.2
+            const waterCost = 250;
+            const waterDone = state.tools.waterLv >= 2;
+            const wCard = document.createElement('div');
+            wCard.className = 'item-card';
+            wCard.innerHTML = `
+                <div class="item-info">
+                    <div class="item-emoji">🚿</div>
+                    <div>
+                        <div class="item-name">อัปเกรดบัวรดน้ำเงิน (Lv.2)</div>
+                        <div class="item-desc">รดน้ำทีเดียวกว้าง 2x2 (4 ช่องพร้อมกัน!)</div>
+                    </div>
+                </div>
+                <button class="buy-btn" ${!waterDone && state.gold >= waterCost ? '' : 'disabled'}>
+                    ${waterDone ? 'อัปเกรดแล้ว ✓' : `${waterCost} G`}
+                </button>
+            `;
+            wCard.querySelector('.buy-btn').addEventListener('pointerdown', () => {
+                if (!waterDone && state.gold >= waterCost) {
+                    state.gold -= waterCost;
+                    state.tools.waterLv = 2;
+                    sfx.playCoin();
+                    showToast('อัปเกรดบัวรดน้ำ Lv.2 สำเร็จ!');
+                    updateUI();
+                    renderShop();
+                    saveGame();
+                }
+            });
+            body.appendChild(wCard);
+
+            // 4. ขยายแปลงผักเป็น 5x5
+            const expandCost = 500;
+            const expanded = state.gridSize >= 5;
+            const eCard = document.createElement('div');
+            eCard.className = 'item-card';
+            eCard.innerHTML = `
+                <div class="item-info">
+                    <div class="item-emoji">🏡</div>
+                    <div>
+                        <div class="item-name">ขยายแปลงผัก (5x5 ช่อง)</div>
+                        <div class="item-desc">เพิ่มพื้นที่เพาะปลูกเป็น 25 ช่อง!</div>
+                    </div>
+                </div>
+                <button class="buy-btn" ${!expanded && state.gold >= expandCost ? '' : 'disabled'}>
+                    ${expanded ? 'ขยายแล้ว ✓' : `${expandCost} G`}
+                </button>
+            `;
+            eCard.querySelector('.buy-btn').addEventListener('pointerdown', () => {
+                if (!expanded && state.gold >= expandCost) {
+                    state.gold -= expandCost;
+                    expandFarmTo5x5();
+                    sfx.playCoin();
+                    showToast('ขยายแปลงผักเป็น 5x5 สำเร็จ!');
+                    updateUI();
+                    renderShop();
+                    saveGame();
+                }
+            });
+            body.appendChild(eCard);
+        }
+    }
+
+    function expandFarmTo5x5() {
+        const oldPlots = state.plots;
+        const newSize = 5;
+        const newPlots = [];
+        for (let r = 0; r < newSize; r++) {
+            for (let c = 0; c < newSize; c++) {
+                const existing = oldPlots.find(p => p.r === r && p.c === c);
+                if (existing) {
+                    newPlots.push(existing);
+                } else {
+                    newPlots.push({ r, c, tilled: false, watered: false, cropId: null, daysGrown: 0, weed: false });
+                }
+            }
+        }
+        state.gridSize = newSize;
+        state.plots = newPlots;
+        resizeCanvas();
+    }
+
+    function renderBag() {
+        const body = document.getElementById('bag-body');
+        body.innerHTML = '';
+        let hasAny = false;
+
+        Object.values(CROPS).forEach(crop => {
+            const qty = state.bag[crop.id] || 0;
+            if (qty > 0) {
+                hasAny = true;
+                const totalVal = qty * crop.sellPrice;
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.innerHTML = `
+                    <div class="item-info">
+                        <div class="item-emoji">${crop.ripeIcon}</div>
+                        <div>
+                            <div class="item-name">${crop.name} x${qty}</div>
+                            <div class="item-desc">ราคาขายชิ้นละ ${crop.sellPrice} G</div>
+                        </div>
+                    </div>
+                    <button class="sell-btn">ขายทั้งหมด +${totalVal} G</button>
+                `;
+                card.querySelector('.sell-btn').addEventListener('pointerdown', () => {
+                    state.gold += totalVal;
+                    state.bag[crop.id] = 0;
+                    sfx.playCoin();
+                    showToast(`ขาย ${crop.name} รับเงิน +${totalVal} G!`);
+                    updateUI();
+                    renderBag();
+                    saveGame();
+                });
+                body.appendChild(card);
+            }
+        });
+
+        if (!hasAny) {
+            body.innerHTML = `
+                <div style="text-align:center; padding: 28px 12px; color: var(--text-muted);">
+                    <div style="font-size: 2.5rem; margin-bottom: 8px;">🧺</div>
+                    <div style="font-weight: 600;">ยังไม่มีผลผลิตในกระเป๋า</div>
+                    <div style="font-size: 0.8rem; margin-top: 4px;">ปลูกผักและรดน้ำทุกวัน เมื่อโตเต็มที่แล้วเก็บเกี่ยวมาขายที่นี่ได้เลย!</div>
+                </div>
+            `;
+        }
+    }
+
+    function renderTown() {
+        const body = document.getElementById('town-body');
+        body.innerHTML = '';
+
+        NPCS.forEach((npc, idx) => {
+            const hearts = Math.min(5, state.npcHearts[npc.id] || 1);
+            const heartStr = '❤️'.repeat(hearts) + '🤍'.repeat(5 - hearts);
+            const talked = state.talkedToday[npc.id];
+            const quote = npc.quotes[(state.day + idx) % npc.quotes.length];
+
+            const quest = state.dailyQuests.find(q => q.npcId === npc.id);
+            const qCrop = CROPS[quest.cropId];
+            const ownedCrop = state.bag[quest.cropId] || 0;
+            const canCompleteQuest = !quest.completed && ownedCrop >= quest.amount;
+
+            const card = document.createElement('div');
+            card.className = 'npc-card';
+            card.innerHTML = `
+                <div class="npc-top">
+                    <div class="npc-avatar">${npc.avatar}</div>
+                    <div>
+                        <div class="item-name">${npc.name}</div>
+                        <div class="hearts-row">${heartStr}</div>
+                    </div>
+                </div>
+                <div class="npc-dialogue">"${quote}"</div>
+                <div style="font-size: 0.78rem; background: #fef3c7; padding: 6px 10px; border-radius: 10px; color: #78350f;">
+                    <b>📜 เควสต์วันนี้:</b> ${quest.completed ? 'ส่งมอบเรียบร้อยแล้ว! ขอบคุณมาก ✓' : `ขอรับ ${qCrop.ripeIcon} ${qCrop.name} จำนวน ${quest.amount} ชิ้น (มี ${ownedCrop}/${quest.amount}) → รางวัล <b>${quest.rewardGold} G + ❤️</b>`}
+                </div>
+                <div class="npc-actions">
+                    <button class="talk-btn" ${talked ? 'disabled' : ''}>
+                        ${talked ? 'คุยแล้ววันนี้ ✓' : '💬 พูดคุย (+❤️)'}
+                    </button>
+                    <button class="quest-btn" ${canCompleteQuest ? '' : 'disabled'}>
+                        ${quest.completed ? 'สำเร็จแล้ว' : canCompleteQuest ? `🎁 ส่งของ (+${quest.rewardGold} G)` : 'ของยังไม่ครบ'}
+                    </button>
+                </div>
+            `;
+
+            card.querySelector('.talk-btn').addEventListener('pointerdown', () => {
+                if (!state.talkedToday[npc.id]) {
+                    state.talkedToday[npc.id] = true;
+                    state.npcHearts[npc.id] = Math.min(5, (state.npcHearts[npc.id] || 1) + 1);
+                    sfx.playHarvest();
+                    showToast(`พูดคุยกับ${npc.name} ความสนิทเพิ่มขึ้น!`);
+                    renderTown();
+                    saveGame();
+                }
+            });
+
+            card.querySelector('.quest-btn').addEventListener('pointerdown', () => {
+                if (canCompleteQuest) {
+                    state.bag[quest.cropId] -= quest.amount;
+                    state.gold += quest.rewardGold;
+                    quest.completed = true;
+                    state.npcHearts[npc.id] = Math.min(5, (state.npcHearts[npc.id] || 1) + 1);
+                    sfx.playCoin();
+                    showToast(`ส่งเควสต์สำเร็จ! รับรางวัล +${quest.rewardGold} G`);
+                    updateUI();
+                    renderTown();
+                    saveGame();
+                }
+            });
+
+            body.appendChild(card);
+        });
+    }
+
+    // ------------------------------------------------------------------------
+    // 9. อัปเดต UI และแถบเครื่องมือ (UI Synchronization)
+    // ------------------------------------------------------------------------
+    function renderSeedSelector() {
+        const container = document.getElementById('seed-selector');
+        container.innerHTML = '';
+
+        Object.values(CROPS).forEach(crop => {
+            const count = state.seeds[crop.id] || 0;
+            const pill = document.createElement('button');
+            pill.className = `seed-pill ${selectedSeedId === crop.id ? 'selected' : ''} ${count === 0 ? 'empty' : ''}`;
+            pill.innerHTML = `<span>${crop.ripeIcon}</span> <span>${crop.name} (${count})</span>`;
+            pill.addEventListener('pointerdown', () => {
+                selectedSeedId = crop.id;
+                sfx.tone(500, 'sine', 0.06, 0.08);
+                renderSeedSelector();
+                updateUI();
+            });
+            container.appendChild(pill);
+        });
+    }
+
+    function updateUI() {
+        const season = SEASONS[state.seasonIdx];
+        const dayInSeason = ((state.day - 1) % 7) + 1;
+
+        document.getElementById('game-shell').style.backgroundColor = season.bg;
+        document.getElementById('season-icon').textContent = season.icon;
+        document.getElementById('date-text').textContent = `${season.name} วันที่ ${dayInSeason}`;
+        document.getElementById('gold-display').textContent = `${state.gold.toLocaleString()} G`;
+        document.getElementById('shipping-preview').textContent = `${state.shippingBoxGold} G`;
+
+        // Stamina
+        const pct = Math.round((state.stamina / state.maxStamina) * 100);
+        const fillEl = document.getElementById('stamina-fill');
+        fillEl.style.width = `${pct}%`;
+        fillEl.classList.toggle('low', pct <= 25);
+        document.getElementById('stamina-text').textContent = `${state.stamina}/${state.maxStamina}`;
+
+        // Tool badges
+        document.getElementById('hoe-lv').textContent = `Lv.${state.tools.hoeLv}`;
+        document.getElementById('water-lv').textContent = `Lv.${state.tools.waterLv}`;
+        const curSeedCount = state.seeds[selectedSeedId] || 0;
+        document.getElementById('seed-count-badge').textContent = `${CROPS[selectedSeedId].ripeIcon} ${curSeedCount}`;
+
+        const totalBag = Object.values(state.bag).reduce((a, b) => a + b, 0);
+        document.getElementById('bag-count-badge').textContent = `${totalBag} ชิ้น`;
+
+        // แสดงจุดแดงแจ้งเตือนถ้ามีเควสต์ที่ส่งได้หรือยังไม่ได้คุยกับชาวบ้าน
+        const hasPending = state.dailyQuests.some(q => !q.completed && (state.bag[q.cropId] || 0) >= q.amount);
+        document.getElementById('quest-notif').style.display = hasPending ? 'inline-block' : 'none';
+    }
+
+    // ------------------------------------------------------------------------
+    // 10. การผูก Event Listeners ของปุ่มต่างๆ
+    // ------------------------------------------------------------------------
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('pointerdown', () => {
+            sfx.init();
+            const tool = btn.dataset.tool;
+            if (tool === 'bag') {
+                renderBag();
+                document.getElementById('bag-modal').classList.remove('hidden');
+                return;
+            }
+
+            currentTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const seedSelector = document.getElementById('seed-selector');
+            if (tool === 'seed') {
+                renderSeedSelector();
+                seedSelector.classList.add('active');
+            } else {
+                seedSelector.classList.remove('active');
+            }
+            sfx.tone(440, 'sine', 0.05, 0.08);
+        });
+    });
+
+    // เปิด Modals
+    document.getElementById('open-shop-btn').addEventListener('pointerdown', () => {
+        sfx.init();
+        renderShop();
+        document.getElementById('shop-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('open-town-btn').addEventListener('pointerdown', () => {
+        sfx.init();
+        renderTown();
+        document.getElementById('town-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('settings-btn').addEventListener('pointerdown', () => {
+        document.getElementById('settings-modal').classList.remove('hidden');
+    });
+
+    // ปิด Modals
+    document.querySelectorAll('.close-modal-btn').forEach(btn => {
+        btn.addEventListener('pointerdown', () => {
+            document.getElementById(btn.dataset.close).classList.add('hidden');
+        });
+    });
+
+    // สลับแท็บในร้านค้า
+    document.querySelectorAll('[data-shoptab]').forEach(tab => {
+        tab.addEventListener('pointerdown', () => {
+            currentShopTab = tab.dataset.shoptab;
+            document.querySelectorAll('[data-shoptab]').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            renderShop();
+        });
+    });
+
+    // เปิด/ปิดเสียง
+    const soundBtn = document.getElementById('sound-btn');
+    soundBtn.textContent = sfx.enabled ? '🔊' : '🔇';
+    soundBtn.addEventListener('pointerdown', () => {
+        const on = sfx.toggle();
+        soundBtn.textContent = on ? '🔊' : '🔇';
+    });
+
+    // รีเซ็ตข้อมูลเซฟ
+    document.getElementById('reset-save-btn').addEventListener('pointerdown', () => {
+        localStorage.removeItem(SAVE_KEY);
+        state = createDefaultState();
+        saveGame();
+        resizeCanvas();
+        updateUI();
+        renderSeedSelector();
+        document.getElementById('settings-modal').classList.add('hidden');
+        showToast('รีเซ็ตฟาร์มใหม่เรียบร้อยแล้ว!');
+    });
+
+    // ป้องกันการดึงหน้าจอรีเฟรชบน Safari
+    document.addEventListener('touchmove', (e) => {
+        if (!e.target.closest('.modal-body') && !e.target.closest('#seed-selector')) {
+            if (e.cancelable) e.preventDefault();
+        }
+    }, { passive: false });
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = () => {
+        resizeCanvas();
+        renderSeedSelector();
+        updateUI();
+        requestAnimationFrame(renderLoop);
+    };
+})();
+</script>
+</body>
+</html>
